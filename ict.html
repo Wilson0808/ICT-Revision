@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HK ICT 考試自學溫習平台：涵蓋 A1 數據表示與控制、多媒體計算及 D1/D2 Python 編程與追蹤表互動練習。">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900' font-size='26'%3EICT%3C/text%3E%3C/svg%3E">
+    <title>ICT 考試自學溫習平台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 3D Flip Card Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: opacity 0s linear 0.22s;
+        }
+        .card-front {
+            transform: rotateY(0deg) translateZ(1px);
+            pointer-events: auto;
+            opacity: 1;
+        }
+        .card-back {
+            transform: rotateY(180deg) translateZ(1px);
+            pointer-events: none;
+            opacity: 0;
+        }
+        .rotate-y-180 .card-front {
+            pointer-events: none;
+            opacity: 0;
+        }
+        .rotate-y-180 .card-back {
+            pointer-events: auto;
+            opacity: 1;
+        }
+        /* High-contrast inline code & bold styles for flashcards */
+        #fc-back-a code {
+            background-color: rgba(129, 140, 248, 0.28);
+            color: #fde68a;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.375rem;
+            font-family: "JetBrains Mono", ui-monospace, monospace;
+            font-size: 0.9em;
+        }
+        #fc-back-a strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        #fc-table-body code {
+            background-color: #f1f5f9;
+            color: #4338ca;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.375rem;
+            font-family: "JetBrains Mono", ui-monospace, monospace;
+            font-size: 0.85em;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth fade transition */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
+
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen shrink-0 z-30">
+        <div class="p-6 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-sm shadow-indigo-200">
+                    ICT
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base leading-tight">ICT 自學溫習平台</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">A1 數據表示 &amp; D1/D2 編程</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                溫習總覽
+            </button>
+            <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                互動溫習卡
+            </button>
+            <button onclick="switchTab('labs')" data-tab="labs" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                互動實驗室
+            </button>
+            <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                模擬考場
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-600 mb-1.5">
+                    <span>總體溫習進度</span>
+                    <span id="sidebar-progress-text" class="text-indigo-600">0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="sidebar-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MOBILE TOP HEADER ==================== -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-black text-sm">ICT</div>
+            <div>
+                <h1 class="font-bold text-slate-900 text-sm leading-tight">ICT 自學溫習平台</h1>
+                <p class="text-[11px] text-slate-500">A1 &amp; D1/D2 考試衝刺</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-indigo-50 px-2.5 py-1 rounded-full">
+            <span class="text-xs font-bold text-indigo-700" id="mobile-progress-text">0%</span>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+
+        <!-- ======================================================== -->
+        <!-- SECTION 1: 溫習總覽 (DASHBOARD) -->
+        <!-- ======================================================== -->
+        <section id="tab-dashboard" class="tab-section fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 mb-2">HK ICT 考試重點覆蓋</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">溫習總覽 Dashboard</h2>
+                    <p class="text-sm text-slate-500 mt-1">追蹤你的溫習進度與核對考點清單，系統化掌握考試重點。</p>
+                </div>
+                <button onclick="resetProgressModal(true)" class="self-start sm:self-auto text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-rose-200 transition">
+                    重置溫習紀錄
+                </button>
+            </div>
+
+            <!-- Overall Progress & Quick Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">已掌握溫習卡</span>
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900"><span id="stat-cards">0</span> <span class="text-sm font-medium text-slate-400">/ <span id="stat-cards-total">40</span></span></div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                        <div id="stat-cards-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">模擬測驗最高分</span>
+                        <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900" id="stat-quiz">尚未測驗</div>
+                    <p class="text-xs text-slate-500 mt-2">目標：綜合模擬達 85% 以上</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">已探索互動實驗室</span>
+                        <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </span>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900"><span id="stat-labs">0</span> <span class="text-sm font-medium text-slate-400">/ 7</span></div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                        <div id="stat-labs-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Study Checklist -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">考試重點自檢清單</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">勾選已熟習的課題，自動儲存至本機進度</p>
+                    </div>
+                    <span id="checklist-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 16</span>
+                </div>
+                <div id="checklist-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SECTION 2: 互動溫習卡 (INTERACTIVE FLASHCARDS) -->
+        <!-- ======================================================== -->
+        <section id="tab-flashcards" class="tab-section hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">互動溫習卡</h2>
+                    <p class="text-sm text-slate-500 mt-1">點擊卡片翻轉查看標準術語與考試陷阱，或切換至清單模式快速瀏覽。</p>
+                </div>
+                <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start sm:self-auto">
+                    <button onclick="setFlashcardView('card')" id="fc-view-card-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm">3D 翻轉卡</button>
+                    <button onclick="setFlashcardView('list')" id="fc-view-list-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">快速瀏覽清單</button>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2" id="fc-filter-bar">
+                    <!-- Rendered via JS -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleUnmasteredFilter()" id="fc-unmastered-btn" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+                        只看未掌握
+                    </button>
+                    <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                        🔀 隨機洗牌
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Flip Card View -->
+            <div id="fc-card-mode" class="max-w-2xl mx-auto space-y-5">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+                    <span id="fc-counter">第 1 / 40 張</span>
+                    <span id="fc-status-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">未標記</span>
+                </div>
+
+                <!-- Empty State (when filtering unmastered and all are mastered) -->
+                <div id="fc-empty-state" class="hidden bg-white rounded-3xl border-2 border-emerald-200 p-8 text-center space-y-3">
+                    <div class="text-4xl">🎉</div>
+                    <h3 class="text-lg font-black text-slate-900">這個分類的溫習卡已全部掌握！</h3>
+                    <p class="text-sm text-slate-500">你可以關閉「只看未掌握」或切換至其他課題繼續溫習。</p>
+                    <button onclick="toggleUnmasteredFilter()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">顯示全部卡片</button>
+                </div>
+
+                <!-- 3D Card Container -->
+                <div id="fc-card-wrapper" class="perspective-1000 w-full h-[26rem] sm:h-[27rem] cursor-pointer select-none" onclick="flipFlashcard()">
+                    <div id="fc-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        <!-- Front -->
+                        <div class="card-face card-front absolute inset-0 bg-white rounded-3xl border-2 border-slate-200/80 shadow-md p-6 sm:p-8 flex flex-col">
+                            <div class="flex items-center justify-between shrink-0">
+                                <span id="fc-front-cat" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">分類</span>
+                                <span class="text-xs text-slate-400 font-medium">點擊卡片翻轉 ↻</span>
+                            </div>
+                            <div id="fc-front-scroll" class="my-3 flex-1 min-h-0 overflow-y-auto touch-pan-y flex flex-col px-1">
+                                <h3 id="fc-front-q" class="my-auto text-center text-lg sm:text-2xl font-black text-slate-900 leading-snug">問題</h3>
+                            </div>
+                            <div class="text-center text-xs text-slate-400 shrink-0">
+                                嘗試先在腦中回想 HK ICT 標準術語（電腦可按空白鍵翻面）
+                            </div>
+                        </div>
+                        <!-- Back -->
+                        <div class="card-face card-back absolute inset-0 bg-indigo-950 text-white rounded-3xl border-2 border-indigo-800 shadow-lg p-5 sm:p-7 flex flex-col">
+                            <div class="flex items-center justify-between shrink-0">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-800/90 text-indigo-100">標準重點解析</span>
+                                <span class="text-xs text-indigo-300">點擊翻回正面 ↻</span>
+                            </div>
+                            <div id="fc-back-scroll" class="my-3 flex-1 min-h-0 overflow-y-auto touch-pan-y flex flex-col pr-1">
+                                <div id="fc-back-a" class="my-auto w-full text-sm sm:text-base font-medium leading-relaxed text-slate-100">答案</div>
+                            </div>
+                            <div id="fc-back-tip" class="shrink-0 text-xs bg-indigo-900/90 border border-indigo-700/70 text-amber-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                                提示
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div id="fc-controls" class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button onclick="prevFlashcard()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">← 上一張</button>
+                        <button onclick="nextFlashcard()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">下一張 →</button>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button onclick="markFlashcard(false)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-sm hover:bg-amber-100 transition">↺ 仍需重溫</button>
+                        <button onclick="markFlashcard(true)" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-sm transition">✓ 已掌握</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheat-sheet Table View -->
+            <div id="fc-list-mode" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                                <th class="p-4 w-32">分類</th>
+                                <th class="p-4 w-1/3">核心考點 / 概念</th>
+                                <th class="p-4">標準解析與陷阱提示</th>
+                                <th class="p-4 w-24 text-center">狀態</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fc-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SECTION 3: 互動實驗室 (INTERACTIVE ICT LABS) -->
+        <!-- ======================================================== -->
+        <section id="tab-labs" class="tab-section hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">互動實驗室</h2>
+                <p class="text-sm text-slate-500 mt-1">共 7 大動手模擬區，涵蓋補碼、奇偶檢測、多媒體計算、追蹤表、進制換算、數據驗證及 Python 邏輯。</p>
+            </div>
+
+            <!-- Lab Sub-tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3" id="lab-subtabs">
+                <button onclick="switchLab('twos')" data-lab="twos" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab A：二進制補碼與上溢</button>
+                <button onclick="switchLab('parity')" data-lab="parity" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab B：奇偶檢測模擬</button>
+                <button onclick="switchLab('media')" data-lab="media" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab C：多媒體檔案計算</button>
+                <button onclick="switchLab('trace')" data-lab="trace" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab D：Python 追蹤步進器</button>
+                <button onclick="switchLab('storage')" data-lab="storage" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab E：二／十／十六進制換算</button>
+                <button onclick="switchLab('validation')" data-lab="validation" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab F：表單驗證與密碼強度</button>
+                <button onclick="switchLab('logic')" data-lab="logic" class="lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">Lab G：range()、邏輯與測試數據</button>
+            </div>
+
+            <!-- ========== LAB A: 8位元二進制補碼與上溢模擬器 ========== -->
+            <div id="lab-twos" class="lab-panel space-y-5">
+                <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
+                    <button onclick="setTwosMode('convert')" id="twos-mode-convert" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">模式 1：8位元轉換器</button>
+                    <button onclick="setTwosMode('add')" id="twos-mode-add" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600">模式 2：加法與上溢測試</button>
+                </div>
+
+                <!-- Mode 1: Converter -->
+                <div id="twos-convert-panel" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">點擊位元開關（8 位元二進制補碼）</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">最高位元（MSB）代表負位值 <code class="font-mono font-bold text-rose-600">-128</code>，範圍為 <code class="font-mono">-128</code> 至 <code class="font-mono">+127</code>。</p>
+                    </div>
+
+                    <!-- 8 Bit Switches -->
+                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3" id="bit-switches">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Live Calculation Formula -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="text-sm font-mono text-slate-700 break-all" id="twos-formula">0 = 0</div>
+                        <div class="shrink-0 text-right">
+                            <span class="text-xs font-bold text-slate-400 block">十進制結果</span>
+                            <span id="twos-decimal-out" class="text-3xl font-black text-indigo-600 font-mono">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Decimal to 2's Complement Step-by-Step -->
+                    <div class="border-t border-slate-100 pt-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <label class="text-sm font-bold text-slate-800">輸入十進制整數 (-128 至 127)：</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="twos-dec-input" min="-128" max="127" value="-26" onkeydown="if(event.key==='Enter') convertDecToTwos()" class="w-28 px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button onclick="convertDecToTwos()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">逐步轉換</button>
+                            </div>
+                        </div>
+                        <div id="twos-steps-box" class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-sm space-y-1.5 text-slate-800">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode 2: Addition & Overflow -->
+                <div id="twos-add-panel" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500">位元寬度：</span>
+                            <button onclick="setAddBits(8)" id="add-bits-8" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">8 位元 (-128~127)</button>
+                            <button onclick="setAddBits(4)" id="add-bits-4" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">4 位元 (-8~7)</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="presetAdd(8, 70, 60)" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題預設：+70 + +60</button>
+                            <button onclick="presetAdd(4, -4, -5)" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題預設：-4 + -5 (4位元)</button>
+                            <button onclick="presetAdd(8, 50, -30)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">無上溢：+50 + -30</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">數字 A</label>
+                            <input type="number" id="add-num-a" value="70" oninput="runTwosAddition()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">數字 B</label>
+                            <input type="number" id="add-num-b" value="60" oninput="runTwosAddition()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm">
+                        </div>
+                        <button onclick="runTwosAddition()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">計算加法</button>
+                    </div>
+
+                    <!-- Binary Column Addition Display -->
+                    <div id="twos-add-result" class="bg-slate-900 text-slate-100 rounded-2xl p-5 font-mono text-sm sm:text-base overflow-x-auto">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div id="twos-overflow-badge" class="rounded-xl p-4 text-sm font-medium">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== LAB B: 奇偶檢測模擬器 ========== -->
+            <div id="lab-parity" class="lab-panel hidden space-y-5">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">7 位元數據 + 第 8 位奇偶校驗位</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">點擊下方 7 個數據位，觀察第 8 位（校驗位）如何自動調整。</p>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+                            <button onclick="setParityMode('even')" id="parity-btn-even" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">偶數檢測 (Even)</button>
+                            <button onclick="setParityMode('odd')" id="parity-btn-odd" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600">奇數檢測 (Odd)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3" id="parity-bits-container">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-sm">
+                        <div>數據位含 <strong id="parity-ones-count" class="text-indigo-600 font-mono text-base">5</strong> 個 <code class="font-mono">1</code></div>
+                        <div>加上校驗位後，總共含 <strong id="parity-total-ones" class="text-emerald-600 font-mono text-base">6</strong> 個 <code class="font-mono">1</code>（<span id="parity-rule-label">偶數</span>）</div>
+                    </div>
+                </div>
+
+                <!-- Random Error Detection Challenge -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">🎯 隨機偵錯挑戰</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">以下 4 組位元組採用同一種奇偶檢測，但其中 <strong>1 組</strong> 傳輸時出錯，請找出它！</p>
+                        </div>
+                        <button onclick="generateParityChallenge()" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 transition">🔄 換一題</button>
+                    </div>
+                    <div id="parity-challenge-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div id="parity-challenge-feedback" class="hidden rounded-xl p-3.5 text-sm font-medium"></div>
+                </div>
+            </div>
+
+            <!-- ========== LAB C: 多媒體檔案大小計算機 ========== -->
+            <div id="lab-media" class="lab-panel hidden space-y-5">
+                <div class="inline-flex bg-slate-200/70 p-1 rounded-xl">
+                    <button onclick="setMediaMode('image')" id="media-btn-image" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">🖼️ 圖像 (MB)</button>
+                    <button onclick="setMediaMode('audio')" id="media-btn-audio" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600">🎵 音頻 (MB)</button>
+                    <button onclick="setMediaMode('video')" id="media-btn-video" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600">🎬 視頻 (GB)</button>
+                </div>
+
+                <!-- Image Calculator -->
+                <div id="media-panel-image" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-bold text-slate-900">未壓縮點陣圖像檔案大小</h3>
+                        <button onclick="presetImage(3840, 2160, 24)" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題預設：4K (3840×2160, 24-bit)</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">闊度 (像素)</label>
+                            <input type="number" id="img-w" value="3840" oninput="calcImage()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">高度 (像素)</label>
+                            <input type="number" id="img-h" value="2160" oninput="calcImage()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">色彩深度 (bit)</label>
+                            <input type="number" id="img-d" value="24" oninput="calcImage()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                    </div>
+                    <div id="img-result" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm"></div>
+                </div>
+
+                <!-- Audio Calculator -->
+                <div id="media-panel-audio" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-bold text-slate-900">未壓縮音頻檔案大小</h3>
+                        <button onclick="presetAudio(96, 16, 1, 150)" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題預設：96kHz, 16-bit, 單聲道, 2分30秒</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">取樣率 (kHz)</label>
+                            <input type="number" id="aud-sr" value="96" step="0.1" oninput="calcAudio()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">位元深度 (bit)</label>
+                            <input type="number" id="aud-bd" value="16" oninput="calcAudio()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">聲道數</label>
+                            <select id="aud-ch" onchange="calcAudio()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="1" selected>1 (單聲道 Mono)</option>
+                                <option value="2">2 (立體聲 Stereo)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">長度 (秒)</label>
+                            <input type="number" id="aud-sec" value="150" oninput="calcAudio()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                    </div>
+                    <div id="aud-result" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm"></div>
+                </div>
+
+                <!-- Video Calculator -->
+                <div id="media-panel-video" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-bold text-slate-900">未壓縮視頻檔案大小 &amp; 儲存卡錄影時間</h3>
+                        <button onclick="presetVideo(1920, 1080, 24, 30, 180, 64)" class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題預設：1080p, 30fps, 3分鐘, 64GB卡</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">闊度 (像素)</label>
+                            <input type="number" id="vid-w" value="1920" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">高度 (像素)</label>
+                            <input type="number" id="vid-h" value="1080" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">色深 (bit)</label>
+                            <input type="number" id="vid-d" value="24" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">幀率 (fps)</label>
+                            <input type="number" id="vid-fps" value="30" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">長度 (秒)</label>
+                            <input type="number" id="vid-sec" value="180" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">儲存卡容量 (GB)</label>
+                            <input type="number" id="vid-card" value="64" oninput="calcVideo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                    </div>
+                    <div id="vid-result" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm"></div>
+                </div>
+            </div>
+
+            <!-- ========== LAB D: Python 追蹤表步進器 ========== -->
+            <div id="lab-trace" class="lab-panel hidden space-y-5">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="selectTraceAlgo('maxIdx')" id="algo-btn-maxIdx" class="algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">1. 尋找最大值索引</button>
+                            <button onclick="selectTraceAlgo('efficiency')" id="algo-btn-efficiency" class="algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">2. for vs while 效率對比</button>
+                            <button onclick="selectTraceAlgo('swap')" id="algo-btn-swap" class="algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">3. 交換變量陷阱</button>
+                            <button onclick="selectTraceAlgo('postLoop')" id="algo-btn-postLoop" class="algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">4. 後測循環 P//2</button>
+                            <button onclick="selectTraceAlgo('rangeBug')" id="algo-btn-rangeBug" class="algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">5. range(0,9) 漏檢陷阱</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="traceStep()" id="trace-step-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">▶ 下一步</button>
+                            <button onclick="toggleAutoTrace()" id="trace-auto-btn" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition">⚡ 自動播放</button>
+                            <button onclick="resetTrace()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">↺ 重置</button>
+                        </div>
+                    </div>
+
+                    <p id="trace-desc" class="text-xs text-slate-600 bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2.5"></p>
+
+                    <!-- Array Visualizer -->
+                    <div id="trace-array-wrap" class="space-y-2">
+                        <div class="text-xs font-bold text-slate-500">列表記憶體狀態 (Array / List)：</div>
+                        <div id="trace-array-boxes" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Code & Trace Table Side-by-Side -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-slate-900 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-200 overflow-x-auto" id="trace-code-box">
+                            <!-- Code lines rendered via JS -->
+                        </div>
+                        <div class="border border-slate-200 rounded-2xl overflow-hidden flex flex-col max-h-80">
+                            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 text-xs font-bold text-slate-600 flex justify-between">
+                                <span>追蹤表 (Trace Table)</span>
+                                <span id="trace-step-counter" class="text-indigo-600">步驟 0</span>
+                            </div>
+                            <div class="overflow-auto flex-1">
+                                <table class="w-full text-left text-xs font-mono">
+                                    <thead id="trace-table-head" class="bg-slate-50/80 text-slate-500 sticky top-0 border-b border-slate-200"></thead>
+                                    <tbody id="trace-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== LAB E: 二／十／十六進制換算器 ========== -->
+            <div id="lab-storage" class="lab-panel hidden space-y-5">
+                <div id="storage-panel-base" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">二進制 / 十進制 / 十六進制互動轉換器</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">輸入任意一種進制（無符號整數 0 至 65535），自動顯示 4 位元一組對齊與轉換步驟。</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setBaseFromDec(175)" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">例：175 (AF₁₆)</button>
+                            <button onclick="setBaseFromDec(255)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">例：255 (FF₁₆)</button>
+                            <button onclick="setBaseFromDec(42)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">例：42 (2A₁₆)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">十進制 (Decimal, 0–65535)</label>
+                            <input type="text" id="base-dec" value="175" oninput="convertBase('dec')" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">二進制 (Binary)</label>
+                            <input type="text" id="base-bin" value="10101111" oninput="convertBase('bin')" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">十六進制 (Hexadecimal)</label>
+                            <input type="text" id="base-hex" value="AF" oninput="convertBase('hex')" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-sm uppercase">
+                        </div>
+                    </div>
+                    <div id="base-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></div>
+                    <div id="base-group-visual" class="bg-slate-900 text-slate-100 rounded-2xl p-5 space-y-3 overflow-x-auto"></div>
+                    <div id="base-steps" class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-sm text-slate-800 space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- ========== LAB F: 數據有效性檢驗與驗證實驗室 ========== -->
+            <div id="lab-validation" class="lab-panel hidden space-y-5">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">報名表實戰模擬：六大有效性檢驗 &amp; 數據驗證</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">輸入不同資料即時測試每條檢查規則；現有已佔用編號：<code class="font-mono font-bold text-indigo-700">ICT001, ICT002, ICT008, ICT088</code>。</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="fillValidationDemo('bad')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">填入錯誤範例</button>
+                            <button onclick="fillValidationDemo('good')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">填入正確範例</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">參賽者中文姓名 *</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">完整性檢查</span>
+                            </div>
+                            <input type="text" id="val-name" oninput="runValidationLab()" placeholder="必填，不能留空" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            <div id="val-msg-name" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">目前歲數 (14–60)</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">範圍檢查</span>
+                            </div>
+                            <input type="number" id="val-age" oninput="runValidationLab()" placeholder="例如：16" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono">
+                            <div id="val-msg-age" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">電子郵件 (須含 @ 及 .)</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">格式檢查</span>
+                            </div>
+                            <input type="text" id="val-email" oninput="runValidationLab()" placeholder="name@example.com" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono">
+                            <div id="val-msg-email" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">香港手機號碼 (8 位數字)</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">長度檢查</span>
+                            </div>
+                            <input type="text" id="val-phone" oninput="runValidationLab()" placeholder="例如：91234567" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono">
+                            <div id="val-msg-phone" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">參賽組別 (單選下拉選單)</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">固定值檢查</span>
+                            </div>
+                            <select id="val-cat" onchange="runValidationLab()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                <option value="">-- 請選擇組別 --</option>
+                                <option value="高中組">高中組</option>
+                                <option value="大專組">大專組</option>
+                                <option value="公開組">公開組</option>
+                            </select>
+                            <div id="val-msg-cat" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">參賽編號 (唯一編號)</label>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">唯一性檢查</span>
+                            </div>
+                            <input type="text" id="val-id" oninput="runValidationLab()" placeholder="例如：ICT009" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono uppercase">
+                            <div id="val-msg-id" class="text-xs font-medium"></div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 md:col-span-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-slate-700">設定密碼與確認密碼</label>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">長度檢查 + 密碼強度</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">數據驗證：輸入數據兩次</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="val-pw" oninput="runValidationLab()" placeholder="密碼（示範模式明文顯示）" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono">
+                                <input type="text" id="val-pw2" oninput="runValidationLab()" placeholder="再次輸入密碼以作驗證" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-mono">
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="val-pw-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="val-pw-rules" class="flex flex-wrap gap-2 text-[11px] font-bold"></div>
+                            <div id="val-msg-pw2" class="text-xs font-medium"></div>
+                        </div>
+                    </div>
+
+                    <div id="val-overall-status" class="rounded-xl p-4 text-sm font-bold border"></div>
+                </div>
+            </div>
+
+            <!-- ========== LAB G: Python range()、布爾邏輯與測試數據 ========== -->
+            <div id="lab-logic" class="lab-panel hidden space-y-5">
+                <div class="inline-flex flex-wrap gap-1 bg-slate-200/70 p-1 rounded-xl">
+                    <button onclick="setLogicMode('range')" id="logic-btn-range" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">📏 range() 視覺化</button>
+                    <button onclick="setLogicMode('bool')" id="logic-btn-bool" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600">⚡ 布爾邏輯與真值表</button>
+                    <button onclick="setLogicMode('testdata')" id="logic-btn-testdata" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600">🧪 測試數據分類器</button>
+                </div>
+
+                <!-- Sub-panel 1: range() Visualizer -->
+                <div id="logic-panel-range" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Python <code class="font-mono text-indigo-700">range(start, stop, step)</code> 互動視覺化</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">徹底搞懂「包頭不包尾」原則與常見差一錯誤（off-by-one bug）。</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="presetRange(0, 9, 1)" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold hover:bg-rose-100">陷阱：range(0, 9)</button>
+                            <button onclick="presetRange(0, 10, 1)" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">修正：range(0, 10)</button>
+                            <button onclick="presetRange(2, 4, 1)" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">考題：range(2, 4)</button>
+                            <button onclick="presetRange(5, 0, -1)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">倒數：range(5, 0, -1)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">start (包含)</label>
+                            <input type="number" id="rng-start" value="0" oninput="calcRangeVisual()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">stop (不包含)</label>
+                            <input type="number" id="rng-stop" value="9" oninput="calcRangeVisual()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">step (步長)</label>
+                            <input type="number" id="rng-step" value="1" oninput="calcRangeVisual()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm">
+                        </div>
+                    </div>
+
+                    <div id="rng-code-preview" class="bg-slate-900 text-amber-200 font-mono text-sm px-4 py-3 rounded-xl"></div>
+                    <div id="rng-pills-wrap" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3"></div>
+                </div>
+
+                <!-- Sub-panel 2: Boolean Logic & Truth Table -->
+                <div id="logic-panel-bool" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- Truth Table Explorer -->
+                        <div class="space-y-4">
+                            <h3 class="text-base font-bold text-slate-900">邏輯運算真值表 (A, B)</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="toggleBoolVar('A')" id="bool-btn-A" class="px-4 py-2 rounded-xl text-sm font-mono font-bold border-2 border-emerald-500 bg-emerald-50 text-emerald-800">A = True</button>
+                                <button onclick="toggleBoolVar('B')" id="bool-btn-B" class="px-4 py-2 rounded-xl text-sm font-mono font-bold border-2 border-rose-300 bg-rose-50 text-rose-700">B = False</button>
+                                <select id="bool-op" onchange="renderBoolLab()" class="px-3 py-2 rounded-xl border-2 border-indigo-200 bg-indigo-50 text-indigo-800 font-mono font-bold text-sm">
+                                    <option value="AND">A AND B</option>
+                                    <option value="OR">A OR B</option>
+                                    <option value="NOT">NOT A</option>
+                                    <option value="NAND">NOT (A AND B)</option>
+                                    <option value="NOR">NOT (A OR B)</option>
+                                </select>
+                            </div>
+                            <div id="bool-live-res" class="rounded-xl p-3.5 font-mono text-sm font-bold border"></div>
+                            <div class="overflow-hidden rounded-xl border border-slate-200">
+                                <table class="w-full text-center font-mono text-xs sm:text-sm">
+                                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600" id="bool-tt-head"></thead>
+                                    <tbody class="divide-y divide-slate-100" id="bool-tt-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Exam Expression Evaluator (X, Y, Z) -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">考題運算式即時求值 (X, Y, Z)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">滑動調整變數，觀察每個括號如何求出 True / False（優先次序：NOT → AND → OR）。</p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-slate-600 mb-1">X = <span id="expr-x-val" class="text-indigo-700">2</span></label>
+                                    <input type="range" id="expr-x" min="0" max="10" value="2" oninput="renderExprEval()" class="w-full accent-indigo-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-slate-600 mb-1">Y = <span id="expr-y-val" class="text-indigo-700">5</span></label>
+                                    <input type="range" id="expr-y" min="0" max="10" value="5" oninput="renderExprEval()" class="w-full accent-indigo-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-slate-600 mb-1">Z = <span id="expr-z-val" class="text-indigo-700">6</span></label>
+                                    <input type="range" id="expr-z" min="0" max="10" value="6" oninput="renderExprEval()" class="w-full accent-indigo-600">
+                                </div>
+                            </div>
+                            <div id="expr-results" class="space-y-2 text-xs sm:text-sm font-mono"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-panel 3: Test Data Classifier -->
+                <div id="logic-panel-testdata" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">測試數據分類與覆蓋率檢測器</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">規則：合法分數為 <code class="font-mono">0–100</code> 整數；<code class="font-mono">&gt;= 50</code> 輸出 <strong>PASS</strong>，<code class="font-mono">&lt; 50</code> 輸出 <strong>FAIL</strong>。請以逗號分隔輸入測試組別。</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="presetTestData('0, 50, 99')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">最佳考題組：0, 50, 99</button>
+                            <button onclick="presetTestData('50, 60, 80')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100">漏測 FAIL：50, 60, 80</button>
+                            <button onclick="presetTestData('-5, 0, 49, 50, 75, 100, 105, abc')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">全部類型示範</button>
+                        </div>
+                    </div>
+                    <input type="text" id="td-input" value="0, 50, 99" oninput="evalTestData()" placeholder="例如：0, 50, 99" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-sm">
+                    <div id="td-classified-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                    <div id="td-coverage-box" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SECTION 4: 模擬考場 (PRACTICE EXAM & QUIZ) -->
+        <!-- ======================================================== -->
+        <section id="tab-quiz" class="tab-section hidden fade-in space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">模擬考場</h2>
+                <p class="text-sm text-slate-500 mt-1">精選 40 題高頻考點選擇題（20 題 A1 + 20 題 D1/D2），即時拆解陷阱並自動收集錯題。</p>
+            </div>
+
+            <!-- Start Screen -->
+            <div id="quiz-start-screen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button onclick="startQuiz('random20')" class="sm:col-span-2 lg:col-span-1 text-left bg-indigo-600 text-white rounded-2xl p-6 shadow-md shadow-indigo-200 hover:bg-indigo-700 transition space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20">推薦衝刺</span>
+                    <h3 class="text-xl font-black">隨機模擬 20 題</h3>
+                    <p class="text-xs text-indigo-100 leading-relaxed">每次隨機抽取 10 題 A1 + 10 題 D1/D2 組成均衡模擬試卷。</p>
+                </button>
+
+                <button onclick="startQuiz('all')" class="text-left bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 hover:shadow transition space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">完整測試</span>
+                    <h3 class="text-lg font-black text-slate-900">全題庫 40 題衝刺</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">依序完成全部 20 題 A1 與 20 題 D1/D2 實戰題目。</p>
+                </button>
+
+                <button onclick="startQuiz('A1')" class="text-left bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 hover:shadow transition space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">分科操練</span>
+                    <h3 class="text-lg font-black text-slate-900">A1 數據表示與控制 (20 題)</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">專攻編碼、奇偶檢測、二進制補碼、多媒體格式與數據控制。</p>
+                </button>
+
+                <button onclick="startQuiz('D')" class="text-left bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-indigo-400 hover:shadow transition space-y-2">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">分科操練</span>
+                    <h3 class="text-lg font-black text-slate-900">D1/D2 編程與算法 (20 題)</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">專攻 Python 追蹤、列表操作、迴圈效率、邏輯與測試除錯。</p>
+                </button>
+
+                <button onclick="startQuiz('wrong')" class="text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-6 shadow-sm hover:border-rose-400 transition space-y-2">
+                    <span id="quiz-wrong-count" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">目前有 0 題錯題</span>
+                    <h3 class="text-lg font-black text-rose-900">錯題本重練</h3>
+                    <p class="text-xs text-rose-700 leading-relaxed">針對曾答錯的題目再次練習，答對後自動移出錯題本。</p>
+                </button>
+            </div>
+
+            <!-- Active Quiz Screen -->
+            <div id="quiz-active-screen" class="hidden max-w-3xl mx-auto space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <button onclick="showQuizStart()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition">← 返回選單</button>
+                    <span id="quiz-progress-label" class="text-xs font-bold text-slate-600">第 1 / 20 題</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-5">
+                    <span id="quiz-topic-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">A1 數據表示與控制</span>
+                    <div id="quiz-q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed whitespace-pre-wrap font-sans"></div>
+
+                    <div id="quiz-options" class="space-y-2.5"></div>
+
+                    <div id="quiz-feedback" class="hidden rounded-xl p-4 text-sm space-y-1.5 border">
+                        <div id="quiz-fb-title" class="font-bold text-base"></div>
+                        <div id="quiz-fb-trap" class="text-xs font-bold text-amber-800 bg-amber-100/70 rounded-lg px-2.5 py-1.5"></div>
+                        <div id="quiz-fb-exp" class="text-slate-700 leading-relaxed"></div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow-sm transition">下一題 →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Screen -->
+            <div id="quiz-summary-screen" class="hidden max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-6">
+                <div class="space-y-1">
+                    <div class="text-4xl">🏁</div>
+                    <h3 class="text-2xl font-black text-slate-900">測驗完成！</h3>
+                    <p class="text-xs text-slate-500">最高分紀錄只會由一般模擬／分科／全題庫計算，錯題重練不會覆蓋紀錄。</p>
+                </div>
+                <div id="quiz-final-score" class="text-4xl font-black text-indigo-600 font-mono">0 / 20 (0%)</div>
+                <div id="quiz-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left"></div>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="quiz-summary-wrong-btn" onclick="startQuiz('wrong')" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 transition">重做錯題</button>
+                    <button onclick="showQuizStart()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">返回測驗選單</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 z-40">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            總覽
+        </button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            溫習卡
+        </button>
+        <button onclick="switchTab('labs')" data-tab="labs" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            實驗室
+        </button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            考場
+        </button>
+    </nav>
+
+    <!-- ==================== CUSTOM RESET MODAL (NO confirm()) ==================== -->
+    <div id="reset-modal" onclick="if(event.target===this) resetProgressModal(false)" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">重置所有溫習紀錄？</h3>
+            <p class="text-sm text-slate-600">這將清除已掌握的溫習卡、自檢清單、實驗室紀錄及模擬測驗分數。</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="resetProgressModal(false)" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">取消</button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700">確認重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* =========================================================
+           1. STATE & STORAGE
+        ========================================================= */
+        const STORAGE_KEY = 'hk_ict_study_hub_v1';
+        let appState = {
+            masteredCards: [],
+            checklist: {},
+            visitedLabs: [],
+            quizBestScore: null,
+            wrongQuestions: []
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const validCardIds = new Set(FLASHCARDS.map(c => c.id));
+                    const validQuizIds = new Set(QUIZ_QUESTIONS.map(q => q.id));
+                    const validLabIds = new Set(['twos', 'parity', 'media', 'trace', 'storage', 'validation', 'logic']);
+                    appState = {
+                        masteredCards: Array.isArray(parsed.masteredCards)
+                            ? [...new Set(parsed.masteredCards.filter(id => validCardIds.has(id)))]
+                            : [],
+                        checklist: (parsed.checklist && typeof parsed.checklist === 'object') ? parsed.checklist : {},
+                        visitedLabs: Array.isArray(parsed.visitedLabs)
+                            ? [...new Set(parsed.visitedLabs.filter(id => validLabIds.has(id)))]
+                            : [],
+                        quizBestScore: typeof parsed.quizBestScore === 'number' ? parsed.quizBestScore : null,
+                        wrongQuestions: Array.isArray(parsed.wrongQuestions)
+                            ? [...new Set(parsed.wrongQuestions.filter(id => validQuizIds.has(id)))]
+                            : []
+                    };
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) { console.error(e); }
+            updateDashboardStats();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+        }
+
+        function resetProgressModal(show) {
+            document.getElementById('reset-modal').classList.toggle('hidden', !show);
+        }
+
+        function confirmResetProgress() {
+            appState = { masteredCards: [], checklist: {}, visitedLabs: [], quizBestScore: null, wrongQuestions: [] };
+            saveState();
+            stopAutoTrace();
+            renderChecklist();
+            renderFlashcard();
+            renderFlashcardTable();
+            showQuizStart();
+            resetProgressModal(false);
+            showToast('已重置所有溫習紀錄');
+        }
+
+        /* =========================================================
+           2. DATA: CHECKLIST, FLASHCARDS (40), QUIZ (40)
+        ========================================================= */
+        const CHECKLIST_GROUPS = [
+            {
+                title: 'A1 數據表示與控制',
+                badge: '高比重',
+                items: [
+                    { id: 'c1', text: '區分數據與資訊、資訊處理各階段' },
+                    { id: 'c2', text: '轉錄錯誤 vs 換位錯誤；輸入數據兩次 vs 雙重數據輸入' },
+                    { id: 'c3', text: '六大有效性檢驗（完整性、範圍、格式、長度、固定值、唯一性）' },
+                    { id: 'c4', text: '8位元／4位元二進制補碼轉換及上溢判斷' }
+                ]
+            },
+            {
+                title: 'A1 多媒體與單位換算',
+                badge: '必考計算',
+                items: [
+                    { id: 'c5', text: 'ASCII / 大五碼 / 統一碼 (Unicode) 字節數與支援語言' },
+                    { id: 'c6', text: '偶數檢測與奇數檢測（含偵錯）' },
+                    { id: 'c7', text: '儲存單位 (1024) vs 傳輸率 (1000) 及不拆分硬碟計算' },
+                    { id: 'c8', text: '圖像、音頻、視頻未壓縮大小計算及長闊比化簡' }
+                ]
+            },
+            {
+                title: 'D1/D2 Python 編程與追蹤',
+                badge: '核心實作',
+                items: [
+                    { id: 'c9', text: '數據類型（int / float / str / bool）與 DIV (//)、MOD (%)' },
+                    { id: 'c10', text: '條件語句（if / elif / else）與布爾邏輯（AND / OR / NOT）' },
+                    { id: 'c11', text: 'for、while 及後測循環追蹤表推演' },
+                    { id: 'c12', text: '列表操作：計算平均、篩選項目、尋找最大值之「索引」' }
+                ]
+            },
+            {
+                title: 'D1/D2 測試與算法效率',
+                badge: '高分關鍵',
+                items: [
+                    { id: 'c13', text: '設計測試數據：正常數據、邊界值、錯誤數據' },
+                    { id: 'c14', text: '區分語法錯誤、運行時錯誤及邏輯錯誤' },
+                    { id: 'c15', text: '改用 while 提早結束循環以提升算法效率' },
+                    { id: 'c16', text: '模組化方法（副程式）的優點與應用' }
+                ]
+            }
+        ];
+
+        const FLASHCARDS = [
+            { id: 1, cat: '數據控制與驗證', q: '轉錄錯誤 (Transcription Error) vs 換位錯誤 (Transposition Error)', a: '• 轉錄錯誤：輸入時看錯或打錯單一字元（例：將數字 1 打成字母 I）。<br>• 換位錯誤：輸入時將相鄰兩個字元的位置對調（例：$15 變成 $51）。', tip: '口訣：「換位」一定是相鄰位置交換；打錯字就是「轉錄」。' },
+            { id: 2, cat: '數據控制與驗證', q: '「輸入數據兩次」 vs 「雙重數據輸入」', a: '• 輸入數據兩次：由<strong>同一位用戶</strong>輸入相同數據兩次（如設定密碼時輸入「確認密碼」）。<br>• 雙重數據輸入：由<strong>兩位不同操作員</strong>各自輸入同一份數據，再由系統核對。', tip: '切勿混淆！網頁註冊「再次輸入密碼」一定是「輸入數據兩次」。' },
+            { id: 3, cat: '數據控制與驗證', q: '六大數據有效性檢驗類型', a: '1. 完整性檢查（必填，不能留空）<br>2. 範圍檢查（如 14 &lt;= 年齡 &lt;= 60）<br>3. 格式檢查（如電郵須含 @ 及 .）<br>4. 長度檢查（如 8 位手機號碼、密碼至少 8 字元）<br>5. 固定值檢查（如組別只可選高中／大專／公開）<br>6. 唯一性檢查（如獨特參賽編號）', tip: '下拉式選單或單選按鈕可自動實現「固定值檢查」。' },
+            { id: 4, cat: '數據控制與驗證', q: '直接存取 (Direct Access) vs 順序存取 (Sequential Access)', a: '• 直接存取：可在任何儲存位置寫入並直接讀取，無須順序搜尋（如硬碟、SSD、RAM）。<br>• 順序存取：必須由頭按次序逐一讀取至目標位置（如磁帶）。', tip: '直接存取速度遠高於順序存取。' },
+            { id: 5, cat: '數據控制與驗證', q: '二維碼 (QR Code) 相比傳統條碼的兩大優勢', a: '1. 可從<strong>任何方向（360°）</strong>掃描解碼。<br>2. 具備<strong>糾錯能力</strong>，即使部分區域塗污或損毀仍可正確讀取。<br>3. 儲存容量遠大於一維條碼。', tip: '注意：二維碼並非「佔用空間較少」，其優勢是容量大、全向掃描及糾錯。' },
+            { id: 6, cat: '編碼與二補碼', q: 'ASCII、大五碼 (Big5) 與 統一碼 (Unicode) 的分別', a: '• ASCII：7/8 位元（1 字節），只支援英文字母、數字及常用符號。<br>• 大五碼：每中文字佔 <strong>2 字節</strong>，只支援繁體中文。<br>• 統一碼 (Unicode)：支援全球多國語言（中、英、韓、日等同時顯示）。', tip: '計算題例：「耀道二十周年校慶」共 8 個繁體字，大五碼佔 8 × 2 = 16 字節。' },
+            { id: 7, cat: '編碼與二補碼', q: '偶數檢測 (Even Parity) vs 奇數檢測 (Odd Parity)', a: '• 偶數檢測：補上校驗位後，整個位元組中 <code>1</code> 的總數須為<strong>偶數</strong>。<br>• 奇數檢測：補上校驗位後，整個位元組中 <code>1</code> 的總數須為<strong>奇數</strong>。', tip: '例：1110 011（5個1）→ 偶數檢測補 1（1110 0111）；奇數檢測補 0（1110 0110）。' },
+            { id: 8, cat: '編碼與二補碼', q: '4 位元與 8 位元二進制補碼的表示範圍', a: '• n 位元公式：<code>-2^(n-1)</code> 至 <code>2^(n-1) - 1</code><br>• 4 位元範圍：<strong>-8 至 +7</strong><br>• 8 位元範圍：<strong>-128 至 +127</strong>', tip: '最高位元為 0 代表正數（或 0）；最高位元為 1 代表負數。' },
+            { id: 9, cat: '編碼與二補碼', q: '負十進制數轉 8 位元二進制補碼的步驟', a: '1. 先將其正數轉為 8 位元二進制（原碼）。<br>2. 所有位元 0 變 1、1 變 0（二進制反碼）。<br>3. 將反碼加 1（二進制補碼）。', tip: '例：-26 → 00011010 → 反轉 11100101 → 加1得 11100110。' },
+            { id: 10, cat: '編碼與二補碼', q: '何時會發生上溢錯誤 (Overflow Error)？', a: '只有<strong>同號相加</strong>才會出現上溢：<br>• 正數 + 正數 → 結果最高位變 1（負數）<br>• 負數 + 負數 → 結果最高位變 0（正數）<br>異號相加（如正加負）<strong>絕不會</strong>上溢。', tip: '問答題必須同時指出「符號位改變」及「超出範圍」。' },
+            { id: 11, cat: '編碼與二補碼', q: '儲存單位換算 (1024) vs 傳輸率換算 (1000)', a: '• 儲存容量：1 KB = 1024 B，1 MB = 1024 KB，1 GB = 1024 MB，1 TB = 1024 GB。<br>• 網絡傳輸率：1 Kbps = 1000 bps，1 Mbps = 1000 Kbps。', tip: '1 Byte (字節) = 8 bits (位元)，計算 MB 時記得除以 8！' },
+            { id: 12, cat: '多媒體格式', q: '常見圖像格式：BMP、JPG、PNG、AI 的特點', a: '• <strong>BMP</strong>：未經壓縮點陣圖，檔案極大。<br>• <strong>JPG</strong>：有損壓縮點陣圖，適合相片，檔案小。<br>• <strong>PNG</strong>：無損壓縮點陣圖，支援透明背景，適合網頁圖示／截圖。<br>• <strong>AI / SVG</strong>：向量圖，放大不失真。', tip: '網頁上需要清晰截圖或透明背景 → 首選 PNG。' },
+            { id: 13, cat: '多媒體格式', q: '音頻與視頻格式及串流支援', a: '• 音頻：WAV（未壓縮）、MP3（有損壓縮）、MIDI（樂器數碼介面，非錄音）。<br>• 視頻：MP4 (MPEG-4)、WebM、FLV 支援網上串流；AVI 通常檔案較大。', tip: '考試常考：MIDI 屬音頻格式，不是圖像格式！' },
+            { id: 14, cat: '多媒體格式', q: '數碼化 (Digitisation) 的判斷', a: '將現實世界的<strong>模擬信號</strong>（光影、聲音、紙本）轉換為電腦的<strong>數碼信號</strong>（0 和 1）。<br>• 例子：用掃描器掃描紙本、用數碼相機拍攝現實景物、用咪高峰錄音。', tip: '打印機與投影機是「數碼轉模擬」；檔案轉檔只是「數碼轉數碼」。' },
+            { id: 15, cat: '多媒體格式', q: '多媒體未壓縮檔案大小核心公式', a: '• 圖像 (MB) = (闊 × 高 × 色深) ÷ (8 × 1024 × 1024)<br>• 音頻 (MB) = (取樣率Hz × 位元深度 × 聲道數 × 秒數) ÷ (8 × 1024²)<br>• 視頻 (GB) = (闊 × 高 × 色深 × fps × 秒數) ÷ (8 × 1024³)', tip: '記得將 kHz 乘以 1000 變 Hz，分鐘乘以 60 變秒！' },
+            { id: 16, cat: 'Python與追蹤', q: 'Python 基本數據類型與常見應用', a: '• <strong>整數 (int)</strong>：年齡、次數（如 12）。<br>• <strong>浮點數 (float)</strong>：小數（如 70.5、12.0）。<br>• <strong>字串 (str)</strong>：姓名、含前置 0 的學生編號（如 "00123"）。<br>• <strong>布爾 (bool)</strong>：True / False。', tip: '學生編號、電話號碼不作數學運算且可能有前置 0，必須用「字串」。' },
+            { id: 17, cat: 'Python與追蹤', q: '整數除法 (DIV / //) 與 取餘數 (MOD / %)', a: '• <code>19 // 2 = 9</code>（只取商數整數部分，捨去小數）。<br>• <code>19 % 2 = 1</code>（求除法後的餘數）。<br>• 判斷偶數：<code>n % 2 == 0</code>。', tip: '追蹤後測循環時，常用 P = P // 2 逐次減半直至 0。' },
+            { id: 18, cat: 'Python與追蹤', q: '交換兩個變量 A 和 B 的常見陷阱', a: '錯誤寫法：<code>A = B; B = A</code>（A 的原值會被覆蓋，最後兩者相等）。<br>正確寫法：須使用暫存變量 <code>temp</code>：<br><code>temp = A; A = B; B = temp</code>', tip: '在 Lab D 的「交換變量陷阱」可一步步觀察數值被覆蓋的過程！' },
+            { id: 19, cat: 'Python與追蹤', q: '尋找列表最大值 vs 尋找最大值的「索引」', a: '若題目要求輸出「最多觀眾演出之<strong>索引</strong>」：<br>初始化 <code>most = 0</code>（存索引），比較時必須比較列表內容：<br><code>if viewers[i] > viewers[most]: most = i</code>', tip: '全卷最大陷阱！切勿寫成 viewers[i] > most（不能拿人數跟索引比）。' },
+            { id: 20, cat: '測試與除錯', q: '三大測試數據類型（以 50 分合格為例）', a: '• <strong>正常數據</strong>：合法範圍內的值（如 75、30）。<br>• <strong>邊界值</strong>：臨界點數值（如 0、50、100）。<br>• <strong>錯誤數據</strong>：無效或超出範圍的值（如 -5、105、"abc"）。', tip: '選擇最佳測試組別時，須確保同時覆蓋 PASS 分支、FAIL 分支及邊界值（如 0, 50, 99）。' },
+            { id: 21, cat: '測試與除錯', q: '三大程式錯誤類型：語法、運行時、邏輯', a: '• <strong>語法錯誤</strong>：違反編程語法（漏冒號、拼錯字），無法執行。<br>• <strong>運行時錯誤</strong>：執行途中崩潰（除以 0、對負數開平方根、索引越界）。<br>• <strong>邏輯錯誤</strong>：能執行但結果不正確（如 range(0, 9) 漏了第 10 項）。', tip: '計算 √(A² - B² - C²) 時若括號內為負數，會觸發「運行時錯誤」。' },
+            { id: 22, cat: '測試與除錯', q: '模組化方法 (Modular Approach) 的優點', a: '1. 程式碼便於<strong>重複使用</strong>。<br>2. 更容易進行<strong>獨立測試與除錯</strong>。<br>3. 方便團隊分工協作及日後維護。', tip: '陷阱：模組化一般<strong>不會</strong>縮短程式的執行時間！' },
+            { id: 23, cat: '數據控制與驗證', q: '數據 (Data) vs 資訊 (Information) 及資訊處理階段', a: '• <strong>數據</strong>：未經處理的原始事實（如零散分數、原始讀數）。<br>• <strong>資訊</strong>：經過整理、計算或排序並具意義的結果（如按分數排序的名次表）。<br>• <strong>處理階段</strong>：收集 → 組織 → 輸入 → 處理 → 儲存 → 分析 → 演示／傳輸。', tip: '問卷排序方便輸入屬「組織」；製作圖表屬「分析／演示」。' },
+            { id: 24, cat: '數據控制與驗證', q: '數據驗證 (Verification) vs 數據有效性檢驗 (Validation)', a: '• <strong>數據驗證</strong>：檢查輸入電腦的數據是否與原始來源<strong>完全一致</strong>（例：輸入數據兩次、雙重數據輸入）。<br>• <strong>有效性檢驗</strong>：由系統檢查數據是否<strong>合理及符合規則</strong>（例：範圍檢查、格式檢查），但無法保證內容百分百真確。', tip: '例如將年齡 18 誤打成 19，能通過範圍檢查，但可透過驗證發現。' },
+            { id: 25, cat: '數據控制與驗證', q: '表單設計元件與密碼強度規則', a: '• <strong>下拉式選單 / 單選按鈕</strong>：強制單選，自動執行固定值檢查。<br>• <strong>複選框 (Checkbox)</strong>：允許多選，不適合只能選一組的欄位。<br>• <strong>提高密碼強度規則</strong>：同時包含大小寫英文字母、數字及特殊符號（如 !@#），並設定足夠長度。', tip: '考試常問「如何提高密碼強度」，寫齊「大小寫字母 + 數字 + 符號」最穩陣。' },
+            { id: 26, cat: '編碼與二補碼', q: '二進制、十進制與十六進制轉換速記', a: '• 十六進制數字：<code>0–9</code> 及 <code>A(10), B(11), C(12), D(13), E(14), F(15)</code>。<br>• <strong>二轉十六</strong>：由右至左每 <strong>4 個位元</strong>一組換算（例：<code>1010 1111₂ = AF₁₆</code>）。<br>• <strong>十六轉二</strong>：每個十六進制位直接展開成 4 位元二進制。', tip: '十六進制常用於簡潔表示長串二進制數據（如色彩碼 #FF00AA、MAC 地址）。' },
+            { id: 27, cat: '編碼與二補碼', q: '奇偶檢測的局限性', a: '• 奇偶檢測只能偵測<strong>奇數個位元</strong>（1、3、5...個）出錯。<br>• 若傳輸期間同時有 <strong>2 個位元</strong>出錯（偶數個錯誤），<code>1</code> 的總數奇偶性不變，系統將<strong>無法偵測錯誤</strong>。<br>• 亦無法自動修正錯誤（無法得知是哪一位出錯）。', tip: '遇到「奇偶檢測能否保證偵測所有錯誤？」→ 一定答「否」，並舉「2 個位元同時出錯」為例。' },
+            { id: 28, cat: '編碼與二補碼', q: '硬碟「不拆分檔案（無檔案重組）」計算陷阱', a: '題目列明「沒有任何檔案重組／不能拆分檔案」時：<br>1. 先計單個硬碟最多能放多少個完整檔案：<code>⌊硬碟容量 ÷ 單檔大小⌋</code>（<strong>向下取整</strong>）。<br>2. 再計所需硬碟數：<code>⌈總檔案數 ÷ 每硬碟可放數⌉</code>（<strong>向上取整</strong>）。', tip: '切勿直接用「總檔案大小 ÷ 硬碟容量」！例：2048 GB 放 300 GB 檔案只能放 6 個。' },
+            { id: 29, cat: '編碼與二補碼', q: 'n 個位元的狀態組合數 (2^n) 應用', a: '• 每個位元有 2 種狀態（0 或 1），<code>n</code> 個位元共可表示 <strong>2^n</strong> 種不同組合。<br>• 應用：<code>8</code> 位元色深支援 <code>2⁸ = 256</code> 色；七劃管損壞 1 劃剩 <code>6</code> 劃，可顯示 <code>2⁶ = 64</code> 種圖案。', tip: '反推所需最少位元數：要表示 50 種狀態，因 2⁵=32 不足，故最少需 6 位元 (2⁶=64)。' },
+            { id: 30, cat: '多媒體格式', q: '點陣圖 (Bitmap) vs 向量圖 (Vector)', a: '• <strong>點陣圖</strong>（BMP, JPG, PNG）：由像素陣列組成，適合表現寫實相片與豐富色彩漸變，但<strong>放大會起鋸齒（失真）</strong>。<br>• <strong>向量圖</strong>（SVG, AI）：由數學公式與幾何路徑描述，檔案通常較小，<strong>任意放大不失真</strong>，適合商標與插畫。', tip: '公司標誌 (Logo) 需印在名片及大型橫額 → 應選用向量圖。' },
+            { id: 31, cat: '多媒體格式', q: '有損壓縮 (Lossy) vs 無損壓縮 (Lossless)', a: '• <strong>有損壓縮</strong>（JPG, MP3, MP4）：永久刪除人眼／人耳不易察覺的細節，<strong>壓縮率高、檔案極小</strong>，但畫質／音質下降且不可還原。<br>• <strong>無損壓縮</strong>（PNG, FLAC, ZIP）：完整保留所有原始數據，解壓後<strong>100% 還原</strong>，但檔案較有損壓縮大。', tip: '文字檔案、程式碼或醫療影像必須用無損壓縮，不可丟失任何位元。' },
+            { id: 32, cat: '多媒體格式', q: '純文本 (Plain Text) vs 格式化文本 (Formatted Text)', a: '• <strong>純文本</strong>（.txt）：只儲存字符編碼（如 ASCII/Unicode），不含字型、顏色、粗體等格式，檔案極小且跨平台相容性最高。<br>• <strong>格式化文本</strong>（.docx, .rtf, .pdf）：同時儲存文字內容與排版樣式，可突出重點、吸引讀者。', tip: '問答題若要製作宣傳單張或報告突出標題，應選用「格式化文本」。' },
+            { id: 33, cat: '多媒體格式', q: '影響音頻及視頻檔案大小的關鍵因素', a: '• <strong>音頻</strong>：取樣率 (Hz)、位元深度 (bit)、聲道數（單聲道=1、立體聲=2）、播放長度（秒）。<br>• <strong>視頻</strong>：解像度（闊×高）、色彩深度 (bit)、幀率 (fps)、長度（秒）及壓縮方式。', tip: '立體聲檔案大小是單聲道的 2 倍；幀率由 30fps 升至 60fps 檔案也會加倍。' },
+            { id: 34, cat: 'Python與追蹤', q: '運算符優先次序與布爾邏輯 (NOT > AND > OR)', a: '• 算術優先：括號 <code>()</code> → 次方 <code>**</code> → 乘除 <code>* / // %</code> → 加減 <code>+ -</code>。<br>• 邏輯優先：<strong>NOT</strong> → <strong>AND</strong> → <strong>OR</strong>。<br>• <code>AND</code> 須兩邊皆 True 才為 True；<code>OR</code> 只要一邊為 True 即為 True。', tip: '比較相等必須用雙等號 <code>==</code>；單等號 <code>=</code> 是賦值！' },
+            { id: 35, cat: 'Python與追蹤', q: '三種循環結構：for、while（前測）與後測循環', a: '• <strong>for 循環</strong>：已知明確重複次數時最適用（計數循環）。<br>• <strong>while（前測）</strong>：先判斷條件再執行，循環體可能<strong>執行 0 次</strong>。<br>• <strong>後測循環 (Repeat...Until)</strong>：先執行一次再判斷條件，保證<strong>最少執行 1 次</strong>。', tip: '密碼／輸入驗證（至少問用戶輸入一次）最適合用後測循環概念。' },
+            { id: 36, cat: 'Python與追蹤', q: 'Python range(start, stop, step) 的常見陷阱', a: '• <code>range(start, stop)</code> 採用<strong>「包頭不包尾」</strong>原則，數值只去到 <code>stop - 1</code>！<br>• 例：<code>range(0, 10)</code> 產生 0 至 9（共 10 個數）；<code>range(2, 4)</code> 只產生 2 和 3（共 2 個數）。<br>• 步長 <code>step</code> 可為負數（如 <code>range(5, 0, -1)</code> → 5,4,3,2,1）。', tip: '考試常設陷阱：列表有 10 項，寫 range(0, 9) 會漏掉索引 9！' },
+            { id: 37, cat: 'Python與追蹤', q: '列表 0 起始索引與「第 N 場 / 第 N 項」轉換', a: '• Python 列表索引由 <strong>0</strong> 開始：第 1 項在 <code>list[0]</code>，第 7 項在 <code>list[6]</code>。<br>• 輸出給人類閱讀的場次或排名時，記得寫 <code>i + 1</code>（例：<code>print("第", i + 1, "場")</code>）。', tip: '看清題目問的是「索引 (0~6)」還是「第幾場 (1~7)」，差 1 會失分！' },
+            { id: 38, cat: 'Python與追蹤', q: '累加器 (Accumulator) 與計數器 (Counter) 初始化', a: '• 計算總和（如 <code>total = total + x</code>）或計算次數（如 <code>count = count + 1</code>）前，必須在循環<strong>外面</strong>先設為 <code>0</code>。<br>• 計算連乘積時，初始值須設為 <code>1</code>（設 0 會令結果永遠變 0）。', tip: '切勿把 <code>total = 0</code> 誤放在循環內部，否則每次重複都會被清零！' },
+            { id: 39, cat: '測試與除錯', q: '如何用 while 循環提升算法效率？', a: '• 使用 <code>for</code> 循環會機械式檢查全部元素。<br>• 改用 <code>while k &lt; 10 and P &lt; 5:</code>，當條件達成（如已集齊 5 次合格）便<strong>立即提早結束循環</strong>，無需檢查餘下項目，減少比較次數與執行時間。', tip: '答題關鍵字：「提早結束循環」、「減少循環／比較次數」、「節省運算時間」。' },
+            { id: 40, cat: '測試與除錯', q: '流程圖 (Flowchart) 五大標準符號', a: '• <strong>橢圓形</strong>：開始 / 結束。<br>• <strong>平行四邊形</strong>：輸入 (Input) / 輸出 (Output)。<br>• <strong>長方形</strong>：處理 / 賦值運算（如 <code>S = S + 1</code>）。<br>• <strong>菱形</strong>：條件判斷（必須標註「是 / 否」或 True / False 分支）。<br>• <strong>箭嘴</strong>：程式執行流向。', tip: '畫流程圖時，菱形判斷框一定有兩個出口，切記標示 True/False！' }
+        ];
+
+        const QUIZ_QUESTIONS = [
+            { id: 1, topic: 'A1', q: '以下哪一項屬於經過處理並具意義的「資訊 (Information)」，而非原始數據？', opts: ['紙上記錄的 30 個零散分數', '溫度感應器剛讀取的原始數值 28.5', '學生剛填寫但未整理的問卷選項', '根據分數由高至低排序的班別名次表'], ans: 3, trap: '數據是未經處理的原始事實；資訊是經整理／排序後具意義的結果', exp: '「根據分數排序的班別名次表」已按規則排序並能提供排名意義，屬於資訊；其餘皆為未處理的原始數據。' },
+            { id: 2, topic: 'A1', q: '輸入員在抄寫產品編號時，誤將數字「1」輸入為英文字母「I」，這屬於哪一種數據輸入錯誤？', opts: ['換位錯誤 (Transposition error)', '轉錄錯誤 (Transcription error)', '邏輯錯誤 (Logic error)', '上溢錯誤 (Overflow error)'], ans: 1, trap: '換位錯誤一定是相鄰兩個字元位置對調（如 15 變 51）', exp: '將字元看錯或打成另一個字元（1 誤打為 I）屬於轉錄錯誤。' },
+            { id: 3, topic: 'A1', q: '以下四組 8 位元數據採用同一種奇偶檢測方式傳送，其中有一組在傳輸時發生 1 個位元錯誤，哪一組出錯？', opts: ['0110 1010', '0011 1101', '1001 0110', '1110 1101'], ans: 1, trap: '逐組點算位元組中「1」的總數，找出奇偶性與別不同的一組', exp: '點算 1 的個數：A 有 4 個、B 有 5 個、C 有 4 個、D 有 6 個。其餘三組皆為偶數（偶數檢測），故出錯的是 B (0011 1101)。' },
+            { id: 4, topic: 'A1', q: '現有 100 個各佔 300 GB 的影片檔案，需存入多個容量為 2 TB（2048 GB）的硬碟，並要求「不能拆分任何檔案（無檔案重組）」。最少需要多少個硬碟？', opts: ['15 個', '16 個', '17 個', '18 個'], ans: 2, trap: '切勿直接用總容量 30000 ÷ 2048 = 15！檔案不能拆分！', exp: '每個 2048 GB 硬碟最多只能完整放下 ⌊2048 ÷ 300⌋ = 6 個檔案（餘 248 GB 放不下第 7 個），故最少需要 ⌈100 ÷ 6⌉ = 17 個硬碟。' },
+            { id: 5, topic: 'A1', q: '使用大五碼 (Big5) 儲存純繁體中文字串「耀道二十周年校慶」（共 8 個中文字，不含標點及空格），共需佔用多少字節 (Bytes)？', opts: ['8 字節', '16 字節', '24 字節', '32 字節'], ans: 1, trap: '大五碼每個繁體中文字佔 2 字節（16 位元）', exp: '8 個繁體中文字 × 2 字節 = 16 字節。' },
+            { id: 6, topic: 'A1', q: '8 位元二進制補碼 10011001₂ 代表哪一個十進制整數？', opts: ['-103', '-102', '-25', '153'], ans: 0, trap: '最高位元為 1 代表負數，位值為 -128（不是 +128）', exp: '按位值展開：-128 + 16 + 8 + 1 = -103（或反轉加 1 得 01100111₂ = 103，加負號得 -103）。' },
+            { id: 7, topic: 'A1', q: '以下哪一組「4 位元二進制補碼」加法運算會發生上溢錯誤 (Overflow Error)？', opts: ['0011 + 0010', '1110 + 0011', '1100 + 1011', '0101 + 1100'], ans: 2, trap: '只有同號相加才可能上溢；4 位元補碼範圍僅為 -8 至 +7', exp: '選項 C 為 (-4) + (-5) = -9，超出 4 位元範圍 [-8, +7]，二進制相加得 (1)0111（解讀為正數 +7），負加負得正故出現上溢。' },
+            { id: 8, topic: 'A1', q: '同一幅相片以相同解像度及色彩深度分別儲存為 BMP 及 JPG 格式，BMP 檔案遠大於 JPG 檔案的主要原因是？', opts: ['BMP 未經壓縮，而 JPG 採用有損壓縮', 'BMP 是向量圖，而 JPG 是點陣圖', 'BMP 支援動畫，而 JPG 不支援', 'JPG 無法儲存彩色像素'], ans: 0, trap: 'BMP 和 JPG 兩者皆屬於點陣圖！差別在於壓縮方式', exp: 'BMP 完整儲存每個像素數據且未經壓縮，而 JPG 經過高壓縮率的有損壓縮，因此 BMP 檔案大得多。' },
+            { id: 9, topic: 'A1', q: '用戶在網站註冊帳號時，系統要求該用戶在「密碼」及「確認密碼」欄位輸入相同密碼以防打錯，這種數據驗證方法稱為？', opts: ['雙重數據輸入 (Double data entry)', '輸入數據兩次 (Inputting data twice)', '格式檢查 (Format check)', '完整性檢查 (Presence check)'], ans: 1, trap: '「雙重數據輸入」是由兩位不同操作員分別輸入，切勿混淆！', exp: '由同一位用戶重複輸入兩次相同數據進行比對，標準術語稱為「輸入數據兩次」。' },
+            { id: 10, topic: 'D', q: '系統需儲存三項學生資料：含前置零的學生編號 "00428"、平均分 70.5、是否已交費 True。最合適的數據類型依次是？', opts: ['整數、浮點數、字串', '整數、整數、布爾', '字串、浮點數、布爾', '字串、整數、布爾'], ans: 2, trap: '含前置 0 且不作數學運算的編號必須使用字串 (str)', exp: '若用整數儲存 "00428" 會遺失前置 0，故應用字串；70.5 含小數用浮點數；True 用布爾值。' },
+            { id: 11, topic: 'D', q: '某程式在輸入分數（0 至 100 分）達 50 分或以上時輸出 "PASS"，低於 50 分則輸出 "FAIL"。以下哪組測試數據最能同時測試兩個分支及邊界值？', opts: ['50、60、80', '10、25、45', '55、75、95', '0、50、99'], ans: 3, trap: '優質測試組別必須同時覆蓋 PASS 分支、FAIL 分支及臨界值 50', exp: '「0、50、99」同時覆蓋了最低邊界/FAIL 分支 (0)、合格邊界值 (50) 及 PASS 分支 (99)；其餘選項只測試了單一分支。' },
+            { id: 12, topic: 'D', q: '執行以下試圖交換 A 和 B 數值的 Python 程式後，會輸出什麼結果？\nA = 10\nB = 15\nA = B\nB = A\nprint(A, B)', opts: ['15 10', '10 10', '15 15', '10 15'], ans: 2, trap: '沒有使用暫存變量 temp，A 原來的數值 10 會立即被覆蓋遺失', exp: '執行 A = B 後 A 變成 15；再執行 B = A 時 B 仍獲得 15，因此最後輸出 15 15。' },
+            { id: 13, topic: 'D', q: '執行以下 Python 程式後，總共會輸出多少個星號 * ？\nN = 2\nwhile N < 8:\n    print("*")\n    N = N + 3', opts: ['1 個', '2 個', '3 個', '4 個'], ans: 1, trap: '注意條件是嚴格小於 < 8，當 N 等於 8 時不會執行', exp: '追蹤 N 的值：N = 2（印第 1 個 *，N 變 5）→ N = 5（印第 2 個 *，N 變 8）→ 8 < 8 為 False 停止。共 2 個。' },
+            { id: 14, topic: 'D', q: '列表 X = [5, 9, 7, 6, 7, 8, 9]（索引由 0 開始）。若程式將列表內每個項目各加 1，數值 7 會出現在哪個索引位置？', opts: ['索引 2', '索引 3', '索引 4', '索引 0'], ans: 1, trap: '列表索引由 0 開始，且必須先對每個項目加 1 再尋找數值 7', exp: '全部加 1 後列表變為 [6, 10, 8, 7, 8, 9, 10]，數值 7 位於索引 3（即 X[3]）。' },
+            { id: 15, topic: 'D', q: '已知 B = 5、C = 6，某程式計算數學式 √(A² - B² - C²)。當用戶輸入 A = 7 時，程式執行時會發生什麼情況？', opts: ['觸發語法錯誤', '觸發運行時錯誤（對負數開平方根）', '正常輸出 -12', '正常輸出 12'], ans: 1, trap: '代入數值計算：7² - 5² - 6² = 49 - 25 - 36 = -12', exp: '程式本身語法正確，但代入 A = 7 後括號內為 -12，計算負數平方根會導致程式崩潰，屬運行時錯誤。' },
+            { id: 16, topic: 'D', q: '關於軟件開發採用「模組化方法」(Modular Approach)，以下哪項敘述是正確的？\n(1) 便於重複使用程式碼  (2) 能大幅縮短程式執行時間  (3) 更容易獨立測試與除錯', opts: ['只有 (1) 和 (2)', '只有 (1) 和 (3)', '只有 (2) 和 (3)', '(1)、(2) 和 (3)'], ans: 1, trap: '模組化不會縮短執行時間', exp: '模組化有助重用程式碼、分工合作及獨立測試除錯，但一般不會縮短執行時間。' },
+            { id: 17, topic: 'A1', q: '七劃管顯示器共有 7 條獨立發光管（A 至 G）。若發光管 A 損壞而長期關閉，餘下 6 條管各可獨立開關，最多可顯示多少種不同圖案？', opts: ['12 種', '32 種', '64 種', '128 種'], ans: 2, trap: '每條管有開／關 2 種狀態，應計算 2 的次方', exp: '餘下 6 條管各有 2 種狀態，總圖案數為 2⁶ = 64 種。' },
+            { id: 18, topic: 'A1', q: '將以下數據容量由大至小排列：\n(1) 2048 GB   (2) 1 TB   (3) 256 MB   (4) 1024 KB', opts: ['(1) > (2) > (3) > (4)', '(2) > (1) > (3) > (4)', '(1) > (2) > (4) > (3)', '(2) > (1) > (4) > (3)'], ans: 0, trap: '1 TB = 1024 GB，故 2048 GB = 2 TB', exp: '全部換算：2048 GB = 2 TB > 1 TB (1024 GB) > 256 MB > 1024 KB (1 MB)。' },
+            { id: 19, topic: 'A1', q: '某國際旅遊網站需要在同一頁面同時顯示英文、繁體中文、簡體中文及韓文，最應採用哪一種字符編碼？', opts: ['ASCII', '大五碼 (Big5)', '國標碼 (GB)', '統一碼 (Unicode)'], ans: 3, trap: '大五碼只支援繁體中文，國標碼只支援簡體中文', exp: '只有統一碼 (Unicode) 能統一涵蓋全球多國語言字符並在同一文件共存。' },
+            { id: 20, topic: 'A1', q: '以下哪一項操作屬於「數碼化 (Digitisation)」（將模擬信號轉換為數碼信號）？', opts: ['將電腦內的 WAV 檔案轉換為 MP3 檔案', '用激光打印機將電子文件列印在紙上', '用數碼相機拍攝現實中的自然風景', '把相片從 USB 記憶棒複製至硬碟'], ans: 2, trap: '檔案轉檔與複製只是「數碼轉數碼」，打印是「數碼轉模擬」', exp: '數碼相機把現實世界的光影（模擬信號）透過感光元件轉為數碼影像（0 和 1），屬數碼化。' },
+            { id: 21, topic: 'A1', q: '哪一種存取方式允許系統在任何儲存位置寫入並直接讀取數據，無須由頭按次序搜尋？', opts: ['順序存取', '直接存取', '串流存取', '壓縮存取'], ans: 1, trap: '磁帶是順序存取；硬碟／SSD／RAM 是直接存取', exp: '直接存取 (Direct Access) 可透過位址直接跳至目標位置讀寫，大幅加快存取速度。' },
+            { id: 22, topic: 'A1', q: '關於二維碼 (QR Code) 相比傳統一維條碼的特點，以下哪項組合是正確的？\n(1) 可從任何方向（360°）掃描\n(2) 具備糾錯能力，部分污損仍可讀取\n(3) 可儲存的數據容量更大', opts: ['只有 (1) 和 (2)', '只有 (1) 和 (3)', '只有 (2) 和 (3)', '(1)、(2) 和 (3)'], ans: 3, trap: '二維碼三大優勢：全向掃描、糾錯能力、大容量', exp: '二維碼的三個定位角支援 360° 掃描，內置糾錯碼容許部分污損，且雙維度儲存容量遠高於條碼。' },
+            { id: 23, topic: 'A1', q: '以下哪一組檔案格式「全部」屬於圖像格式？', opts: ['.png、.jpg、.midi', '.bmp、.ai、.png', '.gif、.mp4、.jpg', '.svg、.wav、.bmp'], ans: 1, trap: '.midi 與 .wav 屬音頻，.mp4 屬視頻', exp: 'BMP 與 PNG 屬點陣圖像格式，AI (Adobe Illustrator) 屬向量圖像格式。' },
+            { id: 24, topic: 'A1', q: '一張未壓縮點陣圖像解像度為 1920 × 1080，色彩深度為 24 位元，其長闊比與檔案大小（約值）分別是？', opts: ['4:3，約 5.93 MB', '16:9，約 5.93 MB', '16:9，約 47.46 MB', '16:10，約 11.87 MB'], ans: 1, trap: '切記把位元 (bit) 除以 8 換算成字節 (Byte)！', exp: '長闊比 1920:1080 = 16:9；檔案大小 = (1920 × 1080 × 24) ÷ (8 × 1024 × 1024) ≈ 5.93 MB。' },
+            { id: 25, topic: 'A1', q: '比賽報名表要求參賽者從「高中組／大專組／公開組」中單選一項，為自動實現「固定值檢查」並減少輸入錯誤，應選用哪種介面元件？', opts: ['多行文字方塊', '下拉式選單（或單選按鈕）', '複選框 (Checkbox)', '數值滑桿'], ans: 1, trap: '複選框可多選，不符合「單選組別」要求', exp: '下拉式選單或單選按鈕限制用戶只能從預設選項中單選一項，有效實現固定值檢查。' },
+            { id: 26, topic: 'A1', q: '將十進制負數 -26₁₀ 轉換為 8 位元二進制補碼，正確答案是？', opts: ['10011010₂', '11100101₂', '11100110₂', '00011010₂'], ans: 2, trap: '反轉後別忘了「加 1」！11100101₂ 只是反碼', exp: '+26 = 00011010₂ → 反轉得 11100101₂ → 加 1 得 11100110₂（驗算：-128+64+32+4+2 = -26）。' },
+            { id: 27, topic: 'A1', q: '某 7 位元數據為 1110 011（含 5 個 1），若分別採用「偶數檢測」及「奇數檢測」在第 8 位補上校驗位，結果依次應為？', opts: ['1110 0111；1110 0110', '1110 0110；1110 0111', '1110 0111；1110 0111', '1110 0110；1110 0110'], ans: 0, trap: '偶數檢測要令「1」的總數為偶數（6個）', exp: '原數據已有 5 個 1：偶數檢測補 1 變成 6 個 1（1110 0111）；奇數檢測補 0 維持 5 個 1（1110 0110）。' },
+            { id: 28, topic: 'D', q: '已知 X = 2、Y = 5、Z = 6，以下哪個布爾運算式的結果為 True？', opts: ['(X > 3) AND (Z == 6)', '(Y < 5) OR (Z < 4)', '(X == 2) AND (Z > 4)', 'NOT (Y == 5)'], ans: 2, trap: '逐個括號求 True/False 再做邏輯運算', exp: '(X == 2) 為 True，(Z > 4) 為 True，故 True AND True = True；其餘三個選項皆為 False。' },
+            { id: 29, topic: 'D', q: '執行以下 Python 語句後，A 與 B 的數值分別是多少？\nA = 23 // 5\nB = 23 % 5', opts: ['A = 4.6, B = 3', 'A = 4, B = 3', 'A = 3, B = 4', 'A = 5, B = 2'], ans: 1, trap: '// 是整數除法（取商數），% 是取餘數', exp: '23 除以 5 得商數 4 餘 3，因此 23 // 5 = 4，23 % 5 = 3。' },
+            { id: 30, topic: 'D', q: '執行以下 Python 程式後，輸出結果是什麼？\nA = 5\nB = 11\nfor C in range(2, 4):\n    B = A + B\nprint(A + B)', opts: ['16', '21', '26', '31'], ans: 2, trap: 'range(2, 4) 只執行 C=2 和 C=3 共兩次！', exp: 'C=2 時 B=5+11=16；C=3 時 B=5+16=21。離開循環後輸出 A + B = 5 + 21 = 26。' },
+            { id: 31, topic: 'D', q: '某後測循環初始值 P = 19，每次重複執行 P = P // 2，直到 P == 0 才停止。該循環總共執行了多少次？', opts: ['3 次', '4 次', '5 次', '6 次'], ans: 2, trap: '一步步追蹤 P 的整數除 2 變化', exp: 'P 的變化：19→9 (第1次) →4 (第2次) →2 (第3次) →1 (第4次) →0 (第5次，滿足條件停止)。共 5 次。' },
+            { id: 32, topic: 'D', q: '列表 viewers = [60, 88, 73, 90, 75, 100, 110] 記錄 7 場演出觀眾人數。若要找出「最多觀眾演出之索引」，初始化 most = 0 後，for i in range(1, 7): 內應寫哪句？', opts: ['if viewers[i] > most: most = i', 'if viewers[i] > viewers[most]: most = i', 'if viewers[i] > viewers[most]: most = viewers[i]', 'if i > viewers[most]: most = i'], ans: 1, trap: 'most 存的是索引，必須用 viewers[most] 取出人數再比較！', exp: '比較兩場的人數應用 viewers[i] > viewers[most]，若較大則將新索引 i 存入 most。' },
+            { id: 33, topic: 'D', q: '列表 result 存有 10 次測驗成績（索引 0 至 9）。程式誤寫成 for k in range(0, 9): 導致漏檢第 10 次測驗，這屬於哪種錯誤？', opts: ['語法錯誤', '運行時錯誤', '邏輯錯誤', '上溢錯誤'], ans: 2, trap: '程式能正常執行但不崩潰，只是結果不符預期', exp: 'range(0, 9) 只會檢查索引 0 至 8，語法正確亦不會崩潰，但邏輯設計有誤導致漏查最後一項，屬邏輯錯誤。' },
+            { id: 34, topic: 'D', q: '學員在 10 次測驗中只要累計 5 次合格 (P == 5) 即獲證書。將 for k in range(0, 10): 改寫為 while k < 10 and P < 5: 的主要優點是？', opts: ['大幅減少程式碼總行數', '令列表可支援負數索引', '當 P 達 5 時立即提早結束循環，減少比較次數以提升效率', '可自動修復語法錯誤'], ans: 2, trap: '算法效率重點：提早終止不必要的檢查', exp: '一旦學員累計 5 次合格，條件 P < 5 即變為 False，while 循環立即結束，免去檢查餘下測驗記錄。' },
+            { id: 35, topic: 'D', q: '列表 viewers 儲存 7 場演出人數（第 1 場在索引 0）。若要顯示所有高於平均人數 avg 的「場次編號（第 1 至 7 場）」，循環內應輸出什麼？', opts: ['print("第", i, "場")', 'print("第", i + 1, "場")', 'print("第", viewers[i], "場")', 'print("第", i - 1, "場")'], ans: 1, trap: '列表索引由 0 開始，場次由 1 開始', exp: '索引 i = 0 對應第 1 場，因此顯示人類閱讀的場次編號時必須加上 1，即 i + 1。' },
+            { id: 36, topic: 'D', q: '執行以下 Python 程式後，輸出結果是什麼？\nS = 0\nfor ch in ["P", "F", "P", "F", "P"]:\n    if ch == "P":\n        S = S + 1\n    else:\n        print("#", end="")\nprint(S)', opts: ['##2', '###3', '##3', '#1#2#3'], ans: 2, trap: '注意 print(S) 沒有縮排，是在循環結束後才執行一次', exp: '循環內遇到 3 次 "P" 令 S 增至 3，遇到 2 次 "F" 各印出一個 "#"；循環結束後印出 S (3)，合共輸出 ##3。' },
+            { id: 37, topic: 'D', q: '在 Python 中分別執行 print(type(12))、print(type(12.0)) 及 print(type("12"))，所得的類型依次為？', opts: ['int、float、str', 'str、int、float', 'int、int、str', 'float、int、str'], ans: 0, trap: '帶小數點的 12.0 屬浮點數 (float)，帶引號的 "12" 屬字串 (str)', exp: '12 為整數 (int)，12.0 為浮點數 (float)，"12" 為字串 (str)。' },
+            { id: 38, topic: 'D', q: '在繪製流程圖 (Flowchart) 時，用來表示「條件判斷（如 if 或循環條件）」的標準圖形是哪一個？', opts: ['橢圓形', '平行四邊形', '長方形', '菱形'], ans: 3, trap: '分清四大符號：橢圓起止、平行四邊形輸入輸出、長方形處理、菱形判斷', exp: '菱形專門代表條件判斷，並引出「是 (True)」與「否 (False)」兩條分支。' },
+            { id: 39, topic: 'D', q: '執行以下 Python 程式後，會輸出什麼？\nx = 72\nif x >= 80:\n    print("A")\nelif x >= 60:\n    print("B")\nelif x >= 50:\n    print("C")\nelse:\n    print("F")', opts: ['B', 'B 和 C', 'A', 'C'], ans: 0, trap: 'if / elif / else 結構只會執行第一個條件為 True 的分支！', exp: '72 >= 80 為 False；接著 72 >= 60 為 True，輸出 "B" 後便直接跳出整個條件結構，不會再檢查 >= 50。' },
+            { id: 40, topic: 'D', q: '若 s = "10"（字串）而 n = 5（整數），在 Python 執行 print(s + n) 會發生什麼情況？', opts: ['輸出 15', '輸出 105', '觸發運行時錯誤 (TypeError)', '輸出 10 5'], ans: 2, trap: 'Python 不允許直接將字串與整數用 + 相加', exp: 's 與 n 數據類型不兼容，執行時會觸發 TypeError（運行時錯誤）；須先轉型如 int(s) + n 才可相加。' }
+        ];
+
+        /* =========================================================
+           3. NAVIGATION & DASHBOARD
+        ========================================================= */
+        function switchTab(tabId) {
+            if (tabId !== 'labs') stopAutoTrace();
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left ${
+                    active ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`;
+            });
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-bold ${
+                    active ? 'text-indigo-600' : 'text-slate-400'
+                }`;
+            });
+
+            if (tabId === 'labs') markLabVisited(currentLab);
+            if (tabId === 'quiz') updateWrongCountUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = CHECKLIST_GROUPS.map(g => `
+                <div class="bg-slate-50/80 rounded-xl p-4 border border-slate-200/70 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-800 text-sm">${g.title}</h4>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${g.badge}</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${g.items.map(item => `
+                            <label class="flex items-start gap-2.5 cursor-pointer group">
+                                <input type="checkbox" ${appState.checklist[item.id] ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                <span class="text-xs sm:text-sm leading-snug ${appState.checklist[item.id] ? 'line-through text-slate-400' : 'text-slate-700 group-hover:text-slate-900'}">${item.text}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCheck(id) {
+            appState.checklist[id] = !appState.checklist[id];
+            saveState();
+            renderChecklist();
+        }
+
+        function updateDashboardStats() {
+            const masteredCount = appState.masteredCards.length;
+            const totalCards = FLASHCARDS.length;
+            const checkedCount = Object.values(appState.checklist).filter(Boolean).length;
+            const totalChecks = CHECKLIST_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+            const labsCount = appState.visitedLabs.length;
+            const totalLabs = 7;
+
+            document.getElementById('stat-cards').textContent = masteredCount;
+            document.getElementById('stat-cards-total').textContent = totalCards;
+            document.getElementById('stat-cards-bar').style.width = `${Math.round((masteredCount / totalCards) * 100)}%`;
+
+            document.getElementById('stat-quiz').textContent = appState.quizBestScore !== null ? `${appState.quizBestScore}%` : '尚未測驗';
+            document.getElementById('stat-labs').textContent = labsCount;
+            document.getElementById('stat-labs-bar').style.width = `${Math.round((labsCount / totalLabs) * 100)}%`;
+            document.getElementById('checklist-count').textContent = `${checkedCount} / ${totalChecks}`;
+
+            // Overall progress: 40% flashcards + 40% checklist + 20% labs
+            const overall = Math.round(((masteredCount / totalCards) * 40) + ((checkedCount / totalChecks) * 40) + ((labsCount / totalLabs) * 20));
+            document.getElementById('sidebar-progress-text').textContent = `${overall}%`;
+            document.getElementById('sidebar-progress-bar').style.width = `${overall}%`;
+            document.getElementById('mobile-progress-text').textContent = `進度 ${overall}%`;
+        }
+
+        /* =========================================================
+           4. FLASHCARDS LOGIC
+        ========================================================= */
+        const FC_CATEGORIES = ['全部', '數據控制與驗證', '編碼與二補碼', '多媒體格式', 'Python與追蹤', '測試與除錯'];
+        let currentFcCat = '全部';
+        let onlyUnmasteredFc = false;
+        let flashcardOrder = FLASHCARDS.map(c => c.id);
+        let currentFcIndex = 0;
+        let isFcFlipped = false;
+        let fcFlipTimer = null;
+
+        function getFilteredCards() {
+            const ordered = flashcardOrder.map(id => FLASHCARDS.find(c => c.id === id)).filter(Boolean);
+            return ordered.filter(c => {
+                const matchCat = currentFcCat === '全部' || c.cat === currentFcCat;
+                const matchMastered = !onlyUnmasteredFc || !appState.masteredCards.includes(c.id);
+                return matchCat && matchMastered;
+            });
+        }
+
+        function toggleUnmasteredFilter() {
+            clearTimeout(fcFlipTimer);
+            onlyUnmasteredFc = !onlyUnmasteredFc;
+            currentFcIndex = 0;
+            isFcFlipped = false;
+            const btn = document.getElementById('fc-unmastered-btn');
+            btn.className = onlyUnmasteredFc
+                ? 'px-3 py-1.5 rounded-full text-xs font-bold border border-amber-400 bg-amber-100 text-amber-800 transition'
+                : 'px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+            renderFlashcard();
+            renderFlashcardTable();
+        }
+
+        function shuffleFlashcards() {
+            clearTimeout(fcFlipTimer);
+            for (let i = flashcardOrder.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcardOrder[i], flashcardOrder[j]] = [flashcardOrder[j], flashcardOrder[i]];
+            }
+            currentFcIndex = 0;
+            isFcFlipped = false;
+            renderFlashcard();
+            renderFlashcardTable();
+            showToast('已隨機打亂溫習卡順序 🔀');
+        }
+
+        function renderFcFilters() {
+            const bar = document.getElementById('fc-filter-bar');
+            bar.innerHTML = FC_CATEGORIES.map(cat => `
+                <button onclick="setFcCat('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                    currentFcCat === cat ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }">${cat}</button>
+            `).join('');
+        }
+
+        function setFcCat(cat) {
+            clearTimeout(fcFlipTimer);
+            currentFcCat = cat;
+            currentFcIndex = 0;
+            isFcFlipped = false;
+            renderFcFilters();
+            renderFlashcard();
+            renderFlashcardTable();
+        }
+
+        function setFlashcardView(mode) {
+            document.getElementById('fc-card-mode').classList.toggle('hidden', mode !== 'card');
+            document.getElementById('fc-list-mode').classList.toggle('hidden', mode !== 'list');
+            document.getElementById('fc-view-card-btn').className = mode === 'card' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+            document.getElementById('fc-view-list-btn').className = mode === 'list' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+            if (mode === 'list') renderFlashcardTable();
+        }
+
+        function renderFlashcard() {
+            const cards = getFilteredCards();
+            const emptyEl = document.getElementById('fc-empty-state');
+            const wrapperEl = document.getElementById('fc-card-wrapper');
+            const controlsEl = document.getElementById('fc-controls');
+
+            if (!cards.length) {
+                emptyEl.classList.remove('hidden');
+                wrapperEl.classList.add('hidden');
+                controlsEl.classList.add('hidden');
+                document.getElementById('fc-counter').textContent = '第 0 / 0 張';
+                document.getElementById('fc-status-badge').textContent = '✓ 全數掌握';
+                document.getElementById('fc-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            wrapperEl.classList.remove('hidden');
+            controlsEl.classList.remove('hidden');
+
+            if (currentFcIndex >= cards.length) currentFcIndex = 0;
+            const card = cards[currentFcIndex];
+
+            document.getElementById('fc-inner').classList.toggle('rotate-y-180', isFcFlipped);
+            document.getElementById('fc-counter').textContent = `第 ${currentFcIndex + 1} / ${cards.length} 張`;
+            document.getElementById('fc-front-cat').textContent = card.cat;
+            document.getElementById('fc-front-q').textContent = card.q;
+            document.getElementById('fc-back-a').innerHTML = card.a;
+            document.getElementById('fc-back-tip').textContent = '💡 ' + card.tip;
+            const frontScroll = document.getElementById('fc-front-scroll');
+            const backScroll = document.getElementById('fc-back-scroll');
+            if (frontScroll) frontScroll.scrollTop = 0;
+            if (backScroll) backScroll.scrollTop = 0;
+
+            const mastered = appState.masteredCards.includes(card.id);
+            const badge = document.getElementById('fc-status-badge');
+            badge.textContent = mastered ? '✓ 已掌握' : '待溫習';
+            badge.className = mastered
+                ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                : 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+
+        function flipFlashcard() {
+            clearTimeout(fcFlipTimer);
+            isFcFlipped = !isFcFlipped;
+            document.getElementById('fc-inner').classList.toggle('rotate-y-180', isFcFlipped);
+        }
+
+        function navigateFlashcard(step) {
+            const cards = getFilteredCards();
+            if (!cards.length) return;
+            clearTimeout(fcFlipTimer);
+            const wasFlipped = isFcFlipped;
+            currentFcIndex = (currentFcIndex + step + cards.length) % cards.length;
+            isFcFlipped = false;
+            if (wasFlipped) {
+                document.getElementById('fc-inner').classList.remove('rotate-y-180');
+                fcFlipTimer = setTimeout(() => renderFlashcard(), 200);
+            } else {
+                renderFlashcard();
+            }
+        }
+
+        function nextFlashcard() {
+            navigateFlashcard(1);
+        }
+
+        function prevFlashcard() {
+            navigateFlashcard(-1);
+        }
+
+        function markFlashcard(mastered) {
+            const cards = getFilteredCards();
+            if (!cards.length) return;
+            const card = cards[currentFcIndex];
+            if (mastered) {
+                if (!appState.masteredCards.includes(card.id)) appState.masteredCards.push(card.id);
+                showToast('已標記為「已掌握」✓');
+            } else {
+                appState.masteredCards = appState.masteredCards.filter(id => id !== card.id);
+                showToast('已標記為「仍需重溫」');
+            }
+            saveState();
+            if (onlyUnmasteredFc && mastered) {
+                isFcFlipped = false;
+                renderFlashcard();
+                renderFlashcardTable();
+            } else {
+                nextFlashcard();
+            }
+        }
+
+        function renderFlashcardTable() {
+            const tbody = document.getElementById('fc-table-body');
+            if (!tbody) return;
+            const cards = getFilteredCards();
+            if (!cards.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-500 font-medium">這個篩選條件下沒有卡片 🎉</td></tr>';
+                return;
+            }
+            tbody.innerHTML = cards.map(c => {
+                const mastered = appState.masteredCards.includes(c.id);
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4 align-top">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 whitespace-nowrap">${c.cat}</span>
+                        </td>
+                        <td class="p-4 align-top font-bold text-slate-900">${c.q}</td>
+                        <td class="p-4 align-top text-slate-700 space-y-1.5">
+                            <div class="leading-relaxed">${c.a}</div>
+                            <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5">💡 ${c.tip}</div>
+                        </td>
+                        <td class="p-4 align-top text-center">
+                            <button onclick="toggleCardMasteredFromTable(${c.id})" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                                mastered
+                                    ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-indigo-100 hover:text-indigo-700'
+                            }">${mastered ? '✓ 已掌握' : '標記掌握'}</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleCardMasteredFromTable(cardId) {
+            if (appState.masteredCards.includes(cardId)) {
+                appState.masteredCards = appState.masteredCards.filter(id => id !== cardId);
+                showToast('已標記為「仍需重溫」');
+            } else {
+                appState.masteredCards.push(cardId);
+                showToast('已標記為「已掌握」✓');
+            }
+            saveState();
+            renderFlashcard();
+            renderFlashcardTable();
+        }
+
+        /* =========================================================
+           5. INTERACTIVE LABS
+        ========================================================= */
+        let currentLab = 'twos';
+
+        function markLabVisited(labId) {
+            if (!appState.visitedLabs.includes(labId)) {
+                appState.visitedLabs.push(labId);
+                saveState();
+            }
+        }
+
+        function switchLab(labId, trackVisit = true) {
+            stopAutoTrace();
+            currentLab = labId;
+            if (trackVisit) markLabVisited(labId);
+            document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('lab-' + labId).classList.remove('hidden');
+
+            document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+                const active = btn.dataset.lab === labId;
+                btn.className = `lab-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition ${
+                    active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`;
+            });
+        }
+
+        /* ---------- LAB A: 2'S COMPLEMENT & OVERFLOW ---------- */
+        const PLACE_VALUES = [-128, 64, 32, 16, 8, 4, 2, 1];
+        let bitState = [1, 1, 1, 0, 0, 1, 1, 0]; // -26
+        let addBitsWidth = 8;
+
+        function setTwosMode(mode) {
+            document.getElementById('twos-convert-panel').classList.toggle('hidden', mode !== 'convert');
+            document.getElementById('twos-add-panel').classList.toggle('hidden', mode !== 'add');
+            document.getElementById('twos-mode-convert').className = mode === 'convert' ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm' : 'px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('twos-mode-add').className = mode === 'add' ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm' : 'px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            if (mode === 'add') runTwosAddition();
+        }
+
+        function renderBitSwitches() {
+            const wrap = document.getElementById('bit-switches');
+            wrap.innerHTML = bitState.map((b, i) => `
+                <button onclick="toggleBit(${i})" class="flex flex-col items-center p-3 rounded-2xl border-2 transition ${
+                    b === 1
+                        ? (i === 0 ? 'bg-rose-50 border-rose-400 text-rose-700' : 'bg-indigo-50 border-indigo-500 text-indigo-700')
+                        : 'bg-slate-50 border-slate-200 text-slate-400 hover:border-slate-300'
+                }">
+                    <span class="text-[11px] font-mono font-bold mb-1 ${i === 0 ? 'text-rose-600' : 'text-slate-500'}">${PLACE_VALUES[i]}</span>
+                    <span class="text-2xl font-mono font-black">${b}</span>
+                </button>
+            `).join('');
+
+            let sum = 0;
+            const terms = [];
+            bitState.forEach((b, i) => {
+                if (b === 1) {
+                    sum += PLACE_VALUES[i];
+                    terms.push(PLACE_VALUES[i] < 0 ? `(${PLACE_VALUES[i]})` : `${PLACE_VALUES[i]}`);
+                }
+            });
+            document.getElementById('twos-formula').textContent = terms.length ? terms.join(' + ') + ' = ' + sum : '0 = 0';
+            document.getElementById('twos-decimal-out').textContent = sum;
+            document.getElementById('twos-dec-input').value = sum;
+            renderTwosSteps(sum, bitState.join(''));
+        }
+
+        function toggleBit(idx) {
+            bitState[idx] = bitState[idx] === 1 ? 0 : 1;
+            renderBitSwitches();
+        }
+
+        function toTwosBinary(num, bits) {
+            const mask = (1 << bits) - 1;
+            return ((num & mask) >>> 0).toString(2).padStart(bits, '0');
+        }
+
+        function renderTwosSteps(val, bin) {
+            const box = document.getElementById('twos-steps-box');
+            if (val >= 0) {
+                box.innerHTML = `
+                    <div class="font-bold text-indigo-800">正數 / 零直接轉換：</div>
+                    <div>將 <code class="font-mono font-bold">${val}</code> 轉為 8 位元二進制，最高位補 0 → <code class="font-mono font-black text-indigo-700 text-base">${bin}₂</code></div>
+                `;
+            } else if (val === -128) {
+                box.innerHTML = `
+                    <div class="font-bold text-indigo-800">特殊最小值 -128 轉換說明：</div>
+                    <div>8 位元二進制補碼無法表示 +128（最大值為 +127）。-128 是唯一只把最高負位值 <code class="font-mono font-bold">-128</code> 設為 1 的數值 → <code class="font-mono font-black text-rose-600 text-base">${bin}₂</code></div>
+                `;
+            } else {
+                const absVal = Math.abs(val);
+                const posBin = absVal.toString(2).padStart(8, '0');
+                const invBin = posBin.split('').map(c => c === '0' ? '1' : '0').join('');
+                box.innerHTML = `
+                    <div class="font-bold text-indigo-800">負數 ${val} 轉 8 位元二進制補碼步驟：</div>
+                    <div>1. 正數原碼 (+${absVal})：<code class="font-mono font-bold">${posBin}₂</code></div>
+                    <div>2. 逐位反轉 (反碼)：<code class="font-mono font-bold">${invBin}₂</code></div>
+                    <div>3. 加 1 得二進制補碼：<code class="font-mono font-black text-rose-600 text-base">${bin}₂</code></div>
+                `;
+            }
+        }
+
+        function convertDecToTwos() {
+            const raw = document.getElementById('twos-dec-input').value.trim();
+            if (!/^-?\d+$/.test(raw)) {
+                showToast('請輸入 -128 至 127 之間的整數');
+                return;
+            }
+            const val = parseInt(raw, 10);
+            if (isNaN(val) || val < -128 || val > 127) {
+                showToast('請輸入 -128 至 127 之間的整數');
+                return;
+            }
+            const bin = toTwosBinary(val, 8);
+            bitState = bin.split('').map(Number);
+            renderBitSwitches();
+        }
+
+        function setAddBits(bits) {
+            addBitsWidth = bits;
+            const min = -(1 << (bits - 1));
+            const max = (1 << (bits - 1)) - 1;
+            const inputA = document.getElementById('add-num-a');
+            const inputB = document.getElementById('add-num-b');
+            inputA.min = min; inputA.max = max;
+            inputB.min = min; inputB.max = max;
+            document.getElementById('add-bits-8').className = bits === 8 ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
+            document.getElementById('add-bits-4').className = bits === 4 ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600';
+            runTwosAddition();
+        }
+
+        function presetAdd(bits, a, b) {
+            setAddBits(bits);
+            document.getElementById('add-num-a').value = a;
+            document.getElementById('add-num-b').value = b;
+            runTwosAddition();
+        }
+
+        function runTwosAddition() {
+            const bits = addBitsWidth;
+            const min = -(1 << (bits - 1));
+            const max = (1 << (bits - 1)) - 1;
+            let a = parseInt(document.getElementById('add-num-a').value, 10);
+            let b = parseInt(document.getElementById('add-num-b').value, 10);
+            if (isNaN(a)) a = 0;
+            if (isNaN(b)) b = 0;
+
+            const badge = document.getElementById('twos-overflow-badge');
+            if (a < min || a > max || b < min || b > max) {
+                document.getElementById('twos-add-result').innerHTML = `<span class="text-amber-400">請輸入 ${min} 至 ${max} 範圍內的數字。</span>`;
+                badge.className = 'hidden';
+                return;
+            }
+
+            const binA = toTwosBinary(a, bits);
+            const binB = toTwosBinary(b, bits);
+
+            // Column addition with carries
+            let carry = 0;
+            let carries = Array(bits).fill(' ');
+            let sumBits = Array(bits).fill('0');
+            for (let i = bits - 1; i >= 0; i--) {
+                const s = Number(binA[i]) + Number(binB[i]) + carry;
+                sumBits[i] = String(s % 2);
+                carry = Math.floor(s / 2);
+                if (i > 0 && carry === 1) carries[i - 1] = '1';
+            }
+            const binRes = sumBits.join('');
+            const signedRes = binRes[0] === '1' ? parseInt(binRes, 2) - (1 << bits) : parseInt(binRes, 2);
+            const trueSum = a + b;
+            const isOverflow = (binA[0] === binB[0]) && (binRes[0] !== binA[0]);
+
+            const carryCells = carries.map(c => `<td class="w-6 sm:w-7 text-center text-xs text-amber-400 pb-0.5">${c === '1' ? '1' : ''}</td>`).join('');
+            const aCells = binA.split('').map(c => `<td class="w-6 sm:w-7 text-center">${c}</td>`).join('');
+            const bCells = binB.split('').map(c => `<td class="w-6 sm:w-7 text-center pb-1.5 border-b border-slate-600">${c}</td>`).join('');
+            const resCells = binRes.split('').map(c => `<td class="w-6 sm:w-7 text-center pt-1.5 font-bold ${isOverflow ? 'text-rose-400' : 'text-emerald-400'}">${c}</td>`).join('');
+
+            document.getElementById('twos-add-result').innerHTML = `
+                <table class="border-collapse">
+                    <tbody>
+                        <tr>
+                            <td class="pr-3 text-xs text-amber-400 text-right whitespace-nowrap">進位:</td>
+                            <td class="w-9 text-center text-xs text-amber-400"></td>
+                            ${carryCells}
+                            <td class="pl-3"></td>
+                        </tr>
+                        <tr>
+                            <td class="pr-3 text-slate-300 text-right whitespace-nowrap">A :</td>
+                            <td class="w-9"></td>
+                            ${aCells}
+                            <td class="pl-3 text-slate-400 text-xs whitespace-nowrap">(${a >= 0 ? '+' + a : a})</td>
+                        </tr>
+                        <tr>
+                            <td class="pr-3 text-slate-300 text-right pb-1.5 whitespace-nowrap">+ B :</td>
+                            <td class="w-9 pb-1.5 border-b border-slate-600"></td>
+                            ${bCells}
+                            <td class="pl-3 text-slate-400 text-xs pb-1.5 whitespace-nowrap">(${b >= 0 ? '+' + b : b})</td>
+                        </tr>
+                        <tr>
+                            <td class="pr-3 pt-1.5 text-right font-bold whitespace-nowrap ${isOverflow ? 'text-rose-400' : 'text-emerald-400'}">結果:</td>
+                            <td class="w-9 pt-1.5 text-center font-bold text-amber-300">${carry ? '(1)' : ''}</td>
+                            ${resCells}
+                            <td class="pl-3 pt-1.5 text-xs font-bold whitespace-nowrap ${isOverflow ? 'text-rose-300' : 'text-emerald-300'}">(有符號解讀: ${signedRes >= 0 ? '+' + signedRes : signedRes})</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            if (isOverflow) {
+                badge.className = 'rounded-xl p-4 text-sm font-medium bg-rose-50 border border-rose-200 text-rose-900';
+                badge.innerHTML = `<strong>⚠️ 發生上溢錯誤 (Overflow Error)！</strong><br>兩個${a >= 0 ? '正數（最高位元皆為 0）' : '負數（最高位元皆為 1）'}相加，結果的最高位元變成 ${binRes[0]}（解讀為 ${signedRes}），因為實際總和 ${trueSum} 已超出 ${bits} 位元二進制補碼範圍（${min} 至 ${max}）。`;
+            } else {
+                const carryNote = carry ? '（最高位產生的額外進位 1 會被捨棄，不代表上溢）' : '';
+                badge.className = 'rounded-xl p-4 text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-900';
+                badge.innerHTML = `<strong>✓ 無上溢錯誤：</strong>實際總和 ${trueSum} 位於 ${bits} 位元二進制補碼範圍（${min} 至 ${max}）內，有符號解讀結果正確${carryNote}。`;
+            }
+        }
+
+        /* ---------- LAB B: PARITY CHECK ---------- */
+        let parityBits = [1, 1, 1, 0, 0, 1, 1];
+        let parityMode = 'even';
+        let parityChallenge = { bytes: [], corruptedIdx: 0, mode: 'even' };
+
+        function setParityMode(mode) {
+            parityMode = mode;
+            document.getElementById('parity-btn-even').className = mode === 'even' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('parity-btn-odd').className = mode === 'odd' ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+            renderParityBits();
+        }
+
+        function toggleParityBit(i) {
+            parityBits[i] = parityBits[i] === 1 ? 0 : 1;
+            renderParityBits();
+        }
+
+        function renderParityBits() {
+            const ones = parityBits.filter(b => b === 1).length;
+            const parityBit = parityMode === 'even' ? (ones % 2 === 0 ? 0 : 1) : (ones % 2 === 1 ? 0 : 1);
+
+            const container = document.getElementById('parity-bits-container');
+            container.innerHTML = parityBits.map((b, i) => `
+                <button onclick="toggleParityBit(${i})" class="flex flex-col items-center p-3 rounded-2xl border-2 transition ${
+                    b === 1 ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-400'
+                }">
+                    <span class="text-[10px] font-bold text-slate-400 mb-1">數據 ${i + 1}</span>
+                    <span class="text-2xl font-mono font-black">${b}</span>
+                </button>
+            `).join('') + `
+                <div class="flex flex-col items-center p-3 rounded-2xl border-2 bg-emerald-50 border-emerald-500 text-emerald-700">
+                    <span class="text-[10px] font-bold text-emerald-600 mb-1">校驗位</span>
+                    <span class="text-2xl font-mono font-black">${parityBit}</span>
+                </div>
+            `;
+
+            document.getElementById('parity-ones-count').textContent = ones;
+            document.getElementById('parity-total-ones').textContent = ones + parityBit;
+            document.getElementById('parity-rule-label').textContent = parityMode === 'even' ? '偶數' : '奇數';
+        }
+
+        function generateParityChallenge() {
+            const mode = Math.random() < 0.5 ? 'even' : 'odd';
+            const corruptedIdx = Math.floor(Math.random() * 4);
+            const bytes = [];
+            for (let i = 0; i < 4; i++) {
+                const bits = Array.from({ length: 7 }, () => Math.random() < 0.5 ? 0 : 1);
+                const ones = bits.filter(b => b === 1).length;
+                let p = mode === 'even' ? (ones % 2 === 0 ? 0 : 1) : (ones % 2 === 1 ? 0 : 1);
+                if (i === corruptedIdx) p = p === 1 ? 0 : 1;
+                bits.push(p);
+                bytes.push(bits.join(''));
+            }
+            parityChallenge = { bytes, corruptedIdx, mode };
+
+            const grid = document.getElementById('parity-challenge-grid');
+            const labels = ['A', 'B', 'C', 'D'];
+            grid.innerHTML = bytes.map((b, i) => `
+                <button onclick="checkParityChallenge(${i})" class="p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/40 font-mono text-base font-bold text-slate-800 flex items-center justify-between transition">
+                    <span class="text-xs font-sans font-black px-2 py-0.5 rounded bg-slate-200 text-slate-700">${labels[i]}</span>
+                    <span>${b.slice(0, 4)} ${b.slice(4)}</span>
+                </button>
+            `).join('');
+            document.getElementById('parity-challenge-feedback').classList.add('hidden');
+        }
+
+        function checkParityChallenge(idx) {
+            const fb = document.getElementById('parity-challenge-feedback');
+            const labels = ['A', 'B', 'C', 'D'];
+            const modeName = parityChallenge.mode === 'even' ? '偶數檢測' : '奇數檢測';
+            const counts = parityChallenge.bytes.map((b, i) => `${labels[i]}:${b.split('').filter(x => x === '1').length}個1`).join('、');
+            fb.classList.remove('hidden');
+            if (idx === parityChallenge.corruptedIdx) {
+                fb.className = 'rounded-xl p-3.5 text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-900';
+                fb.innerHTML = `<strong>✓ 偵錯成功！</strong>其餘三組皆符合<strong>${modeName}</strong>（${counts}），只有選項 ${labels[idx]} 出錯。`;
+            } else {
+                fb.className = 'rounded-xl p-3.5 text-sm font-medium bg-rose-50 border border-rose-200 text-rose-900';
+                fb.innerHTML = `<strong>✗ 再數一數！</strong>這題其餘三組皆符合<strong>${modeName}</strong>（${counts}），請找數量奇偶性不同的一組。`;
+            }
+        }
+
+        /* ---------- LAB C: MULTIMEDIA CALCULATOR ---------- */
+        function setMediaMode(mode) {
+            ['image', 'audio', 'video'].forEach(m => {
+                document.getElementById('media-panel-' + m).classList.toggle('hidden', m !== mode);
+                document.getElementById('media-btn-' + m).className = m === mode
+                    ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm'
+                    : 'px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+            });
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        function presetImage(w, h, d) {
+            document.getElementById('img-w').value = w;
+            document.getElementById('img-h').value = h;
+            document.getElementById('img-d').value = d;
+            calcImage();
+        }
+
+        function calcImage() {
+            const iw = Math.max(0, Math.round(Number(document.getElementById('img-w').value) || 0));
+            const ih = Math.max(0, Math.round(Number(document.getElementById('img-h').value) || 0));
+            const d = Math.max(0, Number(document.getElementById('img-d').value) || 0);
+            const g = (iw > 0 && ih > 0) ? gcd(iw, ih) : 1;
+            const mb = (iw * ih * d) / (8 * 1024 * 1024);
+            document.getElementById('img-result').innerHTML = `
+                <div><strong>化簡長闊比：</strong><span class="font-mono font-bold text-indigo-700">${iw > 0 && ih > 0 ? `${iw / g} : ${ih / g}` : '-'}</span></div>
+                <div class="font-mono text-xs text-slate-600">算式：(${iw} × ${ih} × ${d}) ÷ (8 × 1024 × 1024)</div>
+                <div class="text-lg font-black text-emerald-700">未壓縮大小 ≈ ${mb.toFixed(2)} MB</div>
+            `;
+        }
+
+        function presetAudio(sr, bd, ch, sec) {
+            document.getElementById('aud-sr').value = sr;
+            document.getElementById('aud-bd').value = bd;
+            document.getElementById('aud-ch').value = ch;
+            document.getElementById('aud-sec').value = sec;
+            calcAudio();
+        }
+
+        function calcAudio() {
+            const sr = Math.round(Math.max(0, Number(document.getElementById('aud-sr').value) || 0) * 1000);
+            const bd = Math.max(0, Number(document.getElementById('aud-bd').value) || 0);
+            const ch = Math.max(1, Number(document.getElementById('aud-ch').value) || 1);
+            const sec = Math.max(0, Number(document.getElementById('aud-sec').value) || 0);
+            const mb = (sr * bd * ch * sec) / (8 * 1024 * 1024);
+            document.getElementById('aud-result').innerHTML = `
+                <div class="font-mono text-xs text-slate-600">算式：(${sr} Hz × ${bd} bit × ${ch} 聲道 × ${sec} 秒) ÷ (8 × 1024 × 1024)</div>
+                <div class="text-lg font-black text-emerald-700">未壓縮大小 ≈ ${mb.toFixed(2)} MB</div>
+            `;
+        }
+
+        function presetVideo(w, h, d, fps, sec, card) {
+            document.getElementById('vid-w').value = w;
+            document.getElementById('vid-h').value = h;
+            document.getElementById('vid-d').value = d;
+            document.getElementById('vid-fps').value = fps;
+            document.getElementById('vid-sec').value = sec;
+            document.getElementById('vid-card').value = card;
+            calcVideo();
+        }
+
+        function calcVideo() {
+            const w = Math.max(0, Number(document.getElementById('vid-w').value) || 0);
+            const h = Math.max(0, Number(document.getElementById('vid-h').value) || 0);
+            const d = Math.max(0, Number(document.getElementById('vid-d').value) || 0);
+            const fps = Math.max(0, Number(document.getElementById('vid-fps').value) || 0);
+            const sec = Math.max(0, Number(document.getElementById('vid-sec').value) || 0);
+            const card = Math.max(0, Number(document.getElementById('vid-card').value) || 0);
+            const gb = (w * h * d * fps * sec) / (8 * 1024 * 1024 * 1024);
+            const gbPerMin = (w * h * d * fps * 60) / (8 * 1024 * 1024 * 1024);
+            const maxMins = gbPerMin > 0 ? card / gbPerMin : 0;
+            document.getElementById('vid-result').innerHTML = `
+                <div class="font-mono text-xs text-slate-600">算式：(${w} × ${h} × ${d} × ${fps} × ${sec}) ÷ (8 × 1024³)</div>
+                <div class="text-lg font-black text-emerald-700">未壓縮視頻大小 ≈ ${gb.toFixed(2)} GB</div>
+                <div class="pt-1 border-t border-slate-200 text-indigo-800 font-bold">${card} GB 儲存卡可錄影約 ${maxMins.toFixed(2)} 分鐘（完整 ${Math.floor(maxMins)} 分鐘）</div>
+            `;
+        }
+
+        /* ---------- LAB D: PYTHON TRACE TABLE STEPPER ---------- */
+        const TRACE_ALGOS = {
+            maxIdx: {
+                desc: '考點示範：most_viewers 儲存的是「索引」(0~6) 而非觀眾人數，比較時必須寫 viewers[i] > viewers[most_viewers]。',
+                arr: [60, 88, 73, 90, 75, 100, 110],
+                code: [
+                    'viewers = [60, 88, 73, 90, 75, 100, 110]',
+                    'most_viewers = 0',
+                    'for i in range(1, 7):',
+                    '    if viewers[i] > viewers[most_viewers]:',
+                    '        most_viewers = i',
+                    'print("最多觀眾索引:", most_viewers)'
+                ],
+                cols: ['行號', 'i', 'viewers[i]', 'most_viewers', '說明'],
+                buildSteps() {
+                    const v = this.arr;
+                    const steps = [{ line: 1, i: '-', vi: '-', most: 0, hl: 0, note: '初始化 most_viewers = 0 (人數 60)' }];
+                    let most = 0;
+                    for (let i = 1; i < 7; i++) {
+                        const gt = v[i] > v[most];
+                        steps.push({ line: 3, i, vi: v[i], most, hl: i, note: `比較 ${v[i]} > ${v[most]} → ${gt ? 'True' : 'False'}` });
+                        if (gt) {
+                            most = i;
+                            steps.push({ line: 4, i, vi: v[i], most, hl: i, note: `更新索引 most_viewers = ${i}` });
+                        }
+                    }
+                    steps.push({ line: 5, i: '-', vi: '-', most, hl: most, note: `輸出結果：索引 ${most}（人數 ${v[most]}）` });
+                    return steps;
+                }
+            },
+            efficiency: {
+                desc: '效率對比：result 共有 10 次測驗，前 6 次已達 5 次 "Pass"。while k < 10 and P < 5 會提早結束，相比 for range(0, 10) 節省 4 次比較！',
+                arr: ['P', 'P', 'F', 'P', 'P', 'P', 'F', 'P', 'F', 'P'],
+                code: [
+                    'P = 0; k = 0',
+                    'while k < 10 and P < 5:',
+                    '    if result[k] == "P":',
+                    '        P = P + 1',
+                    '    k = k + 1',
+                    '# 提早結束！省去後 4 次無謂檢查'
+                ],
+                cols: ['行號', 'k', 'result[k]', 'P', '說明'],
+                buildSteps() {
+                    const r = this.arr;
+                    const steps = [{ line: 0, k: 0, rk: '-', P: 0, hl: -1, note: '初始化 P = 0, k = 0' }];
+                    let P = 0, k = 0;
+                    while (k < 10 && P < 5) {
+                        const isP = r[k] === 'P';
+                        steps.push({ line: 2, k, rk: r[k], P, hl: k, note: `檢查 result[${k}] == "P" → ${isP}` });
+                        if (isP) {
+                            P++;
+                            steps.push({ line: 3, k, rk: r[k], P, hl: k, note: `合格次數 P 增至 ${P}` });
+                        }
+                        k++;
+                        steps.push({ line: 4, k, rk: '-', P, hl: (k < 10 && P < 5) ? k : -1, note: `k 增至 ${k}` });
+                    }
+                    steps.push({ line: 5, k, rk: '-', P, hl: -1, note: `P == 5 條件不成立，提早結束！只檢查了 ${k} 次（for 循環需 10 次）` });
+                    return steps;
+                }
+            },
+            swap: {
+                desc: '常見陷阱對比：若無暫存變量直接寫 A = B; B = A，A 的原值 10 會立即遺失；使用 temp 才可正確交換。',
+                arr: null,
+                code: [
+                    'A = 10; B = 15',
+                    '# 錯誤示範（無 temp）:',
+                    'A = B   # A 變 15，原值 10 遺失！',
+                    'B = A   # B 仍是 15',
+                    '# 正確示範（重設後使用 temp）:',
+                    'A = 10; B = 15',
+                    'temp = A',
+                    'A = B',
+                    'B = temp'
+                ],
+                cols: ['行號', 'A', 'B', 'temp', '說明'],
+                buildSteps() {
+                    return [
+                        { line: 0, A: 10, B: 15, temp: '-', note: '初始狀態：A=10, B=15' },
+                        { line: 2, A: 15, B: 15, temp: '-', note: '錯誤：A 被覆蓋成 15，原值 10 遺失' },
+                        { line: 3, A: 15, B: 15, temp: '-', note: '錯誤結果：兩者皆為 15，交換失敗' },
+                        { line: 5, A: 10, B: 15, temp: '-', note: '重設狀態：A=10, B=15' },
+                        { line: 6, A: 10, B: 15, temp: 10, note: '先將 A 的值暫存至 temp (=10)' },
+                        { line: 7, A: 15, B: 15, temp: 10, note: '將 B 賦值給 A (=15)' },
+                        { line: 8, A: 15, B: 10, temp: 10, note: '將 temp 賦值給 B (=10)，成功交換！' }
+                    ];
+                }
+            },
+            postLoop: {
+                desc: '考題追蹤：後測循環初始 P = 19，每次執行 P = P // 2，直到 P == 0 才停止，合共執行 5 次（先執行後判斷）。',
+                arr: null,
+                code: [
+                    'P = 19; count = 0',
+                    'repeat:',
+                    '    P = P // 2',
+                    '    count = count + 1',
+                    'until P == 0',
+                    'print("執行次數:", count)'
+                ],
+                cols: ['行號', 'count', 'P', 'P == 0?', '說明'],
+                buildSteps() {
+                    let P = 19, cnt = 0;
+                    const steps = [{ line: 0, cnt: 0, P: 19, cond: '-', note: '初始化 P = 19, count = 0' }];
+                    do {
+                        const oldP = P;
+                        P = Math.floor(P / 2);
+                        cnt++;
+                        const done = P === 0;
+                        steps.push({ line: 2, cnt, P, cond: done ? 'True (停)' : 'False', note: `${oldP} // 2 = ${P}（第 ${cnt} 次）` });
+                    } while (P !== 0);
+                    steps.push({ line: 5, cnt, P: 0, cond: '結束', note: `條件成立離開循環，共執行 ${cnt} 次` });
+                    return steps;
+                }
+            },
+            rangeBug: {
+                desc: '考題除錯：學員第 10 次測驗（索引 9）取得合格！誤寫 range(0, 9) 只會檢查索引 0 至 8，漏掉 result[9] 導致誤判為只有 4 次合格（邏輯錯誤）。',
+                arr: ['P', 'F', 'F', 'P', 'F', 'P', 'F', 'F', 'P', 'P'],
+                code: [
+                    'P = 0',
+                    'for k in range(0, 9):   # ❌ 應為 range(0, 10)',
+                    '    if result[k] == "P":',
+                    '        P = P + 1',
+                    'print("P =", P)  # 漏掉 result[9]！'
+                ],
+                cols: ['行號', 'k', 'result[k]', 'P', '說明'],
+                buildSteps() {
+                    const r = this.arr;
+                    const steps = [{ line: 0, k: '-', rk: '-', P: 0, hl: -1, note: '初始化 P = 0（正確總合格數應為 5）' }];
+                    let P = 0;
+                    for (let k = 0; k < 9; k++) {
+                        const isP = r[k] === 'P';
+                        if (isP) P++;
+                        steps.push({ line: 2, k, rk: r[k], P, hl: k, note: isP ? `result[${k}] 為 "P"，P → ${P}` : `result[${k}] 為 "F"，不變` });
+                    }
+                    steps.push({ line: 4, k: '停於 8', rk: '漏檢 [9]', P, hl: 9, note: `❌ 誤判 P = ${P}（未達 5），因漏檢高亮索引 [9]！` });
+                    return steps;
+                }
+            }
+        };
+
+        let currentAlgoKey = 'maxIdx';
+        let traceSteps = [];
+        let traceIdx = -1;
+        let autoTraceTimer = null;
+
+        function selectTraceAlgo(key) {
+            stopAutoTrace();
+            currentAlgoKey = key;
+            document.querySelectorAll('.algo-btn').forEach(b => {
+                b.className = b.id === 'algo-btn-' + key
+                    ? 'algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+                    : 'algo-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+            resetTrace();
+        }
+
+        function resetTrace() {
+            stopAutoTrace();
+            const algo = TRACE_ALGOS[currentAlgoKey];
+            traceSteps = algo.buildSteps();
+            traceIdx = -1;
+            document.getElementById('trace-desc').textContent = algo.desc;
+            document.getElementById('trace-step-counter').textContent = `步驟 0 / ${traceSteps.length}`;
+
+            renderTraceCode(-1);
+            renderTraceArray(-1);
+            document.getElementById('trace-table-head').innerHTML = `<tr>${algo.cols.map(c => `<th class="px-3 py-2">${c}</th>`).join('')}</tr>`;
+            document.getElementById('trace-table-body').innerHTML = '';
+        }
+
+        function renderTraceCode(activeLine) {
+            const algo = TRACE_ALGOS[currentAlgoKey];
+            document.getElementById('trace-code-box').innerHTML = algo.code.map((line, i) => `
+                <div class="px-2.5 py-1 rounded ${i === activeLine ? 'bg-indigo-600/80 text-white font-bold' : 'text-slate-300'}">
+                    <span class="text-slate-500 mr-3 select-none">${i + 1}</span>${line.replace(/ /g, '&nbsp;')}
+                </div>
+            `).join('');
+        }
+
+        function renderTraceArray(hlIdx) {
+            const algo = TRACE_ALGOS[currentAlgoKey];
+            const wrap = document.getElementById('trace-array-wrap');
+            if (!algo.arr) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            document.getElementById('trace-array-boxes').innerHTML = algo.arr.map((val, i) => `
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-mono font-bold text-slate-400 mb-0.5">[${i}]</span>
+                    <div class="w-11 h-11 rounded-xl border-2 flex items-center justify-center font-mono font-bold text-sm transition ${
+                        i === hlIdx ? 'bg-indigo-600 border-indigo-600 text-white scale-105 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }">${val}</div>
+                </div>
+            `).join('');
+        }
+
+        function traceStep() {
+            if (traceIdx >= traceSteps.length - 1) {
+                stopAutoTrace();
+                return;
+            }
+            traceIdx++;
+            const s = traceSteps[traceIdx];
+            renderTraceCode(s.line);
+            renderTraceArray(s.hl !== undefined ? s.hl : -1);
+            document.getElementById('trace-step-counter').textContent = `步驟 ${traceIdx + 1} / ${traceSteps.length}`;
+
+            const tbody = document.getElementById('trace-table-body');
+            let cells = [];
+            if (currentAlgoKey === 'maxIdx') cells = [s.line + 1, s.i, s.vi, s.most, s.note];
+            else if (currentAlgoKey === 'efficiency' || currentAlgoKey === 'rangeBug') cells = [s.line + 1, s.k, s.rk, s.P, s.note];
+            else if (currentAlgoKey === 'postLoop') cells = [s.line + 1, s.cnt, s.P, s.cond, s.note];
+            else cells = [s.line + 1, s.A, s.B, s.temp, s.note];
+
+            const tr = document.createElement('tr');
+            tr.className = 'bg-indigo-50/40';
+            tr.innerHTML = cells.map((c, idx) => `<td class="px-3 py-2 ${idx === 4 ? 'font-sans text-slate-600' : 'font-bold text-slate-800'}">${c}</td>`).join('');
+            tbody.appendChild(tr);
+            tr.scrollIntoView({ block: 'nearest' });
+
+            if (traceIdx >= traceSteps.length - 1) {
+                stopAutoTrace();
+            }
+        }
+
+        function stopAutoTrace() {
+            if (autoTraceTimer) {
+                clearInterval(autoTraceTimer);
+                autoTraceTimer = null;
+            }
+            document.getElementById('trace-auto-btn').textContent = '⚡ 自動播放';
+        }
+
+        function toggleAutoTrace() {
+            if (autoTraceTimer) {
+                stopAutoTrace();
+                return;
+            }
+            if (traceIdx >= traceSteps.length - 1) {
+                resetTrace();
+            }
+            document.getElementById('trace-auto-btn').textContent = '⏸ 暫停播放';
+            traceStep();
+            if (traceIdx < traceSteps.length - 1) {
+                autoTraceTimer = setInterval(() => traceStep(), 850);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /* ---------- LAB E: BASE CONVERTER (BIN / DEC / HEX) ---------- */
+        function setBaseFromDec(num) {
+            document.getElementById('base-dec').value = num;
+            convertBase('dec');
+        }
+
+        function convertBase(source) {
+            const errEl = document.getElementById('base-error');
+            errEl.classList.add('hidden');
+            let dec = 0;
+
+            if (source === 'dec') {
+                const raw = document.getElementById('base-dec').value.trim();
+                if (!/^\d+$/.test(raw)) {
+                    errEl.textContent = '十進制只接受 0 至 65535 的正整數。';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                dec = parseInt(raw, 10);
+            } else if (source === 'bin') {
+                const raw = document.getElementById('base-bin').value.replace(/\s+/g, '');
+                if (!/^[01]+$/.test(raw)) {
+                    errEl.textContent = '二進制只接受 0 和 1。';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                dec = parseInt(raw, 2);
+            } else {
+                const raw = document.getElementById('base-hex').value.replace(/\s+/g, '');
+                if (!/^[0-9a-fA-F]+$/.test(raw)) {
+                    errEl.textContent = '十六進制只接受 0–9 及 A–F。';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                dec = parseInt(raw, 16);
+            }
+
+            if (dec > 65535) {
+                errEl.textContent = '為方便閱讀分組，請輸入 0 至 65535（16 位元內）的數值。';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const binRaw = dec.toString(2);
+            const padLen = Math.ceil(Math.max(4, binRaw.length) / 4) * 4;
+            const binPadded = binRaw.padStart(padLen, '0');
+            const hex = dec.toString(16).toUpperCase();
+
+            if (source !== 'dec') document.getElementById('base-dec').value = dec;
+            if (source !== 'bin') document.getElementById('base-bin').value = binPadded;
+            if (source !== 'hex') document.getElementById('base-hex').value = hex;
+
+            const nibbles = [];
+            for (let i = 0; i < binPadded.length; i += 4) nibbles.push(binPadded.slice(i, i + 4));
+
+            document.getElementById('base-group-visual').innerHTML = `
+                <div class="text-xs text-slate-400">二進制 ↔ 十六進制「每 4 個位元一組」直接對齊：</div>
+                <div class="flex flex-wrap gap-3">
+                    ${nibbles.map(n => `
+                        <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-center">
+                            <div class="font-mono text-lg font-bold tracking-widest text-indigo-300">${n}</div>
+                            <div class="text-xs text-slate-500 my-0.5">↓</div>
+                            <div class="font-mono text-xl font-black text-amber-300">${parseInt(n, 2).toString(16).toUpperCase()}</div>
+                            <div class="text-[10px] text-slate-400">(${parseInt(n, 2)})</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const hexTerms = hex.split('').map((ch, idx) => {
+                const pow = hex.length - 1 - idx;
+                return `${parseInt(ch, 16)}×16^${pow}`;
+            }).join(' + ');
+            document.getElementById('base-steps').innerHTML = `
+                <div><strong>十進制展開 (Hex → Dec)：</strong><code class="font-mono">${hexTerms} = ${dec}</code></div>
+                <div><strong>簡寫對應：</strong><code class="font-mono">${dec}₁₀ = ${binPadded}₂ = ${hex}₁₆</code></div>
+            `;
+        }
+
+        /* ---------- LAB F: DATA VALIDATION & VERIFICATION ---------- */
+        const TAKEN_IDS = ['ICT001', 'ICT002', 'ICT008', 'ICT088'];
+
+        function fillValidationDemo(type) {
+            if (type === 'bad') {
+                document.getElementById('val-name').value = '';
+                document.getElementById('val-age').value = '12';
+                document.getElementById('val-email').value = 'student_no_at_domain';
+                document.getElementById('val-phone').value = '912345';
+                document.getElementById('val-cat').value = '';
+                document.getElementById('val-id').value = 'ICT001';
+                document.getElementById('val-pw').value = 'abc123';
+                document.getElementById('val-pw2').value = 'abc124';
+            } else {
+                document.getElementById('val-name').value = '陳大文';
+                document.getElementById('val-age').value = '16';
+                document.getElementById('val-email').value = 'tai.man@school.edu.hk';
+                document.getElementById('val-phone').value = '91234567';
+                document.getElementById('val-cat').value = '高中組';
+                document.getElementById('val-id').value = 'ICT009';
+                document.getElementById('val-pw').value = 'Ict@2026!';
+                document.getElementById('val-pw2').value = 'Ict@2026!';
+            }
+            runValidationLab();
+        }
+
+        function setValMsg(id, ok, msg) {
+            const el = document.getElementById(id);
+            el.textContent = (ok ? '✓ ' : '✗ ') + msg;
+            el.className = `text-xs font-medium ${ok ? 'text-emerald-700' : 'text-rose-600'}`;
+        }
+
+        function runValidationLab() {
+            let passed = 0;
+            const total = 7;
+
+            // 1. Presence check
+            const name = document.getElementById('val-name').value.trim();
+            const okName = name.length > 0;
+            setValMsg('val-msg-name', okName, okName ? '已填寫姓名' : '不能留空（完整性檢查失敗）');
+            if (okName) passed++;
+
+            // 2. Range check
+            const ageRaw = document.getElementById('val-age').value.trim();
+            const ageNum = Number(ageRaw);
+            const okAge = ageRaw !== '' && Number.isInteger(ageNum) && ageNum >= 14 && ageNum <= 60;
+            setValMsg('val-msg-age', okAge, okAge ? `符合 14–60 歲範圍` : '必須為 14 至 60 之間的整數（範圍檢查失敗）');
+            if (okAge) passed++;
+
+            // 3. Format check
+            const email = document.getElementById('val-email').value.trim();
+            const atIdx = email.indexOf('@');
+            const dotIdx = email.lastIndexOf('.');
+            const okEmail = atIdx > 0 && dotIdx > atIdx + 1 && dotIdx < email.length - 1 && !email.includes(' ');
+            setValMsg('val-msg-email', okEmail, okEmail ? '格式正確' : '必須包含 @ 及域名 .（格式檢查失敗）');
+            if (okEmail) passed++;
+
+            // 4. Length check
+            const phone = document.getElementById('val-phone').value.trim();
+            const okPhone = /^\d{8}$/.test(phone);
+            setValMsg('val-msg-phone', okPhone, okPhone ? '長度為 8 位數字' : `目前 ${phone.length} 字元，須為 8 位數字（長度檢查失敗）`);
+            if (okPhone) passed++;
+
+            // 5. Fixed value check
+            const cat = document.getElementById('val-cat').value;
+            const okCat = ['高中組', '大專組', '公開組'].includes(cat);
+            setValMsg('val-msg-cat', okCat, okCat ? `已從固定選項選擇「${cat}」` : '請從下拉選單單選一組（固定值檢查）');
+            if (okCat) passed++;
+
+            // 6. Unique check
+            const eid = document.getElementById('val-id').value.trim().toUpperCase();
+            const okId = eid.length > 0 && !TAKEN_IDS.includes(eid);
+            setValMsg('val-msg-id', okId, okId ? `編號 ${eid} 可以使用` : (eid ? `編號 ${eid} 已被佔用（唯一性檢查失敗）` : '請輸入參賽編號'));
+            if (okId) passed++;
+
+            // 7. Password strength + Inputting data twice
+            const pw = document.getElementById('val-pw').value;
+            const pw2 = document.getElementById('val-pw2').value;
+            const checks = [
+                { ok: pw.length >= 8, label: '至少 8 字元' },
+                { ok: /[A-Z]/.test(pw), label: '大寫英文' },
+                { ok: /[a-z]/.test(pw), label: '小寫英文' },
+                { ok: /\d/.test(pw), label: '數字' },
+                { ok: /[^A-Za-z0-9]/.test(pw), label: '特殊符號' }
+            ];
+            const score = checks.filter(c => c.ok).length;
+            const bar = document.getElementById('val-pw-bar');
+            bar.style.width = `${(score / 5) * 100}%`;
+            bar.className = `h-full transition-all duration-300 ${score <= 2 ? 'bg-rose-500' : score <= 4 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+            document.getElementById('val-pw-rules').innerHTML = checks.map(c =>
+                `<span class="px-2 py-0.5 rounded-full ${c.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">${c.ok ? '✓' : '○'} ${c.label}</span>`
+            ).join('');
+
+            const okPwMatch = pw.length >= 8 && pw === pw2;
+            const okPwAll = okPwMatch && score === 5;
+            if (okPwAll) {
+                setValMsg('val-msg-pw2', true, '密碼強度達標且兩次輸入完全一致（驗證成功）');
+                passed++;
+            } else if (okPwMatch && score < 5) {
+                const el = document.getElementById('val-msg-pw2');
+                el.textContent = '⚠ 兩次密碼一致，但未符合上方全部 5 項密碼強度規則';
+                el.className = 'text-xs font-medium text-amber-700';
+            } else {
+                setValMsg('val-msg-pw2', false, pw.length < 8 ? '密碼長度未滿 8 字元' : '兩次輸入的密碼不相符（驗證失敗）');
+            }
+
+            const status = document.getElementById('val-overall-status');
+            if (passed === total) {
+                status.className = 'rounded-xl p-4 text-sm font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
+                status.textContent = `🎉 全部 ${total} 項有效性檢驗與數據驗證均已通過！`;
+            } else {
+                status.className = 'rounded-xl p-4 text-sm font-bold border bg-amber-50 border-amber-200 text-amber-900';
+                status.textContent = `目前已通過 ${passed} / ${total} 項檢查，請留意上方標紅欄位提示。`;
+            }
+        }
+
+        /* ---------- LAB G: range(), BOOLEAN LOGIC & TEST DATA ---------- */
+        function setLogicMode(mode) {
+            ['range', 'bool', 'testdata'].forEach(m => {
+                document.getElementById('logic-panel-' + m).classList.toggle('hidden', m !== mode);
+                document.getElementById('logic-btn-' + m).className = m === mode
+                    ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm'
+                    : 'px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+            });
+        }
+
+        function presetRange(start, stop, step) {
+            document.getElementById('rng-start').value = start;
+            document.getElementById('rng-stop').value = stop;
+            document.getElementById('rng-step').value = step;
+            calcRangeVisual();
+        }
+
+        function calcRangeVisual() {
+            const start = Math.round(Number(document.getElementById('rng-start').value) || 0);
+            const stop = Math.round(Number(document.getElementById('rng-stop').value) || 0);
+            const step = Math.round(Number(document.getElementById('rng-step').value) || 0);
+
+            document.getElementById('rng-code-preview').textContent = `for i in range(${start}, ${stop}${step === 1 ? '' : `, ${step}`}):`;
+            const wrap = document.getElementById('rng-pills-wrap');
+
+            if (step === 0) {
+                wrap.innerHTML = `<div class="text-sm font-bold text-rose-600">✗ ValueError：step（步長）不能為 0！</div>`;
+                return;
+            }
+
+            const vals = [];
+            let truncated = false;
+            if (step > 0) {
+                for (let x = start; x < stop; x += step) {
+                    if (vals.length >= 40) { truncated = true; break; }
+                    vals.push(x);
+                }
+            } else {
+                for (let x = start; x > stop; x += step) {
+                    if (vals.length >= 40) { truncated = true; break; }
+                    vals.push(x);
+                }
+            }
+
+            if (!vals.length) {
+                wrap.innerHTML = `<div class="text-sm font-bold text-amber-800">⚠️ 產生 <strong>0</strong> 個數值（循環體會執行 0 次，因為起點已超過終點方向）。</div>`;
+                return;
+            }
+
+            wrap.innerHTML = `
+                <div class="text-xs font-bold text-slate-600">共產生 <span class="text-indigo-700 text-sm">${vals.length}${truncated ? '+' : ''}</span> 個數值（循環執行 ${vals.length}${truncated ? '+' : ''} 次）：</div>
+                <div class="flex flex-wrap items-center gap-2">
+                    ${vals.map((v, idx) => `
+                        <div class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-mono text-sm font-bold flex flex-col items-center">
+                            <span>${v}</span>
+                            <span class="text-[9px] text-indigo-200 font-sans">第${idx + 1}次</span>
+                        </div>
+                    `).join('')}
+                    ${truncated ? '<span class="text-xs font-bold text-slate-500">...</span>' : ''}
+                    <div class="px-3 py-1.5 rounded-xl border-2 border-dashed border-rose-400 bg-rose-50 text-rose-600 font-mono text-sm font-bold flex flex-col items-center">
+                        <span>${stop}</span>
+                        <span class="text-[9px] font-sans">stop 不包尾</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        let boolState = { A: true, B: false };
+        function toggleBoolVar(v) {
+            boolState[v] = !boolState[v];
+            renderBoolLab();
+        }
+
+        function evalBoolOp(op, a, b) {
+            if (op === 'AND') return a && b;
+            if (op === 'OR') return a || b;
+            if (op === 'NOT') return !a;
+            if (op === 'NAND') return !(a && b);
+            return !(a || b);
+        }
+
+        function renderBoolLab() {
+            const op = document.getElementById('bool-op').value;
+            const btnA = document.getElementById('bool-btn-A');
+            const btnB = document.getElementById('bool-btn-B');
+            btnA.textContent = `A = ${boolState.A ? 'True' : 'False'}`;
+            btnA.className = `px-4 py-2 rounded-xl text-sm font-mono font-bold border-2 ${boolState.A ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-700'}`;
+            btnB.textContent = `B = ${boolState.B ? 'True' : 'False'}`;
+            btnB.className = `px-4 py-2 rounded-xl text-sm font-mono font-bold border-2 ${boolState.B ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-700'}`;
+            btnB.classList.toggle('opacity-40', op === 'NOT');
+
+            const res = evalBoolOp(op, boolState.A, boolState.B);
+            const exprText = op === 'NOT' ? 'NOT A' : (op === 'NAND' ? 'NOT (A AND B)' : (op === 'NOR' ? 'NOT (A OR B)' : `A ${op} B`));
+            const liveEl = document.getElementById('bool-live-res');
+            liveEl.textContent = `當前結果：${exprText} → ${res ? 'True' : 'False'}`;
+            liveEl.className = `rounded-xl p-3.5 font-mono text-sm font-bold border ${res ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}`;
+
+            if (op === 'NOT') {
+                document.getElementById('bool-tt-head').innerHTML = '<tr><th class="py-2">A</th><th class="py-2">NOT A</th></tr>';
+                document.getElementById('bool-tt-body').innerHTML = [true, false].map(a => {
+                    const active = a === boolState.A;
+                    const out = !a;
+                    return `<tr class="${active ? 'bg-indigo-100 font-black' : ''}"><td class="py-2">${a ? 'True' : 'False'}</td><td class="py-2 ${out ? 'text-emerald-700' : 'text-rose-600'}">${out ? 'True' : 'False'}</td></tr>`;
+                }).join('');
+            } else {
+                document.getElementById('bool-tt-head').innerHTML = `<tr><th class="py-2">A</th><th class="py-2">B</th><th class="py-2">${exprText}</th></tr>`;
+                const combos = [[true, true], [true, false], [false, true], [false, false]];
+                document.getElementById('bool-tt-body').innerHTML = combos.map(([a, b]) => {
+                    const active = a === boolState.A && b === boolState.B;
+                    const out = evalBoolOp(op, a, b);
+                    return `<tr class="${active ? 'bg-indigo-100 font-black' : ''}"><td class="py-2">${a ? 'True' : 'False'}</td><td class="py-2">${b ? 'True' : 'False'}</td><td class="py-2 ${out ? 'text-emerald-700' : 'text-rose-600'}">${out ? 'True' : 'False'}</td></tr>`;
+                }).join('');
+            }
+        }
+
+        function renderExprEval() {
+            const x = Number(document.getElementById('expr-x').value);
+            const y = Number(document.getElementById('expr-y').value);
+            const z = Number(document.getElementById('expr-z').value);
+            document.getElementById('expr-x-val').textContent = x;
+            document.getElementById('expr-y-val').textContent = y;
+            document.getElementById('expr-z-val').textContent = z;
+            const pyBool = v => v ? 'True' : 'False';
+
+            const exprs = [
+                { label: '(X == 2) AND (Z > 4)', parts: `(${pyBool(x === 2)}) AND (${pyBool(z > 4)})`, res: (x === 2) && (z > 4) },
+                { label: '(X > 3) OR (Y == 5)', parts: `(${pyBool(x > 3)}) OR (${pyBool(y === 5)})`, res: (x > 3) || (y === 5) },
+                { label: 'NOT (Y < 5) AND (Z >= 6)', parts: `NOT (${pyBool(y < 5)}) AND (${pyBool(z >= 6)})`, res: !(y < 5) && (z >= 6) }
+            ];
+
+            document.getElementById('expr-results').innerHTML = exprs.map(e => `
+                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${e.res ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200'}">
+                    <div>
+                        <div class="font-bold text-slate-800">${e.label}</div>
+                        <div class="text-[11px] text-slate-500">求值過程：${e.parts}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-black ${e.res ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'}">${e.res ? 'True' : 'False'}</span>
+                </div>
+            `).join('');
+        }
+
+        function presetTestData(str) {
+            document.getElementById('td-input').value = str;
+            evalTestData();
+        }
+
+        function evalTestData() {
+            const raw = document.getElementById('td-input').value;
+            const tokens = raw.split(/[,，]+/).map(t => t.trim()).filter(Boolean);
+            let hasPass = false, hasFail = false, hasBoundary = false, hasInvalid = false;
+
+            const cards = tokens.map(tok => {
+                const isInt = /^-?\d+$/.test(tok);
+                const val = Number(tok);
+                let cat = '', badge = '', out = '', style = '';
+
+                if (!isInt) {
+                    hasInvalid = true;
+                    cat = '錯誤數據（非整數）'; badge = 'bg-rose-100 text-rose-700'; out = '類型錯誤 / 拒絕輸入'; style = 'border-rose-200 bg-rose-50/50';
+                } else if (val < 0 || val > 100) {
+                    hasInvalid = true;
+                    cat = '錯誤數據（越界）'; badge = 'bg-rose-100 text-rose-700'; out = '超出 0–100 範圍'; style = 'border-rose-200 bg-rose-50/50';
+                } else {
+                    const pass = val >= 50;
+                    if (pass) hasPass = true; else hasFail = true;
+                    out = pass ? 'PASS' : 'FAIL';
+                    if ([0, 49, 50, 100].includes(val)) {
+                        hasBoundary = true;
+                        cat = '邊界值'; badge = 'bg-amber-100 text-amber-800'; style = 'border-amber-200 bg-amber-50/50';
+                    } else {
+                        cat = '正常數據'; badge = 'bg-emerald-100 text-emerald-700'; style = 'border-emerald-200 bg-emerald-50/50';
+                    }
+                }
+
+                return `
+                    <div class="p-3 rounded-xl border ${style} flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-mono font-black text-base text-slate-900">${escapeHtml(tok)}</div>
+                            <div class="text-[11px] text-slate-600">輸出：${out}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge} whitespace-nowrap">${cat}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('td-classified-list').innerHTML = cards.length
+                ? cards.join('')
+                : '<div class="text-xs text-slate-400">請輸入一個或多個以逗號分隔的測試數值。</div>';
+
+            const coreOk = hasPass && hasFail && hasBoundary;
+            document.getElementById('td-coverage-box').innerHTML = `
+                <div class="text-xs font-bold ${coreOk ? 'text-emerald-700' : 'text-amber-800'}">
+                    ${coreOk ? '✓ 優質測試組別：已同時覆蓋 PASS、FAIL 分支及邊界值！' : '⚠️ 測試覆蓋不足：考題要求優質組別須同時測試 PASS、FAIL 與邊界值。'}
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-full ${hasPass ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">${hasPass ? '✓' : '○'} PASS 分支 (50–100)</span>
+                    <span class="px-2.5 py-1 rounded-full ${hasFail ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">${hasFail ? '✓' : '○'} FAIL 分支 (0–49)</span>
+                    <span class="px-2.5 py-1 rounded-full ${hasBoundary ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-500'}">${hasBoundary ? '✓' : '○'} 邊界值 (0 / 49 / 50 / 100)</span>
+                    <span class="px-2.5 py-1 rounded-full ${hasInvalid ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-500'}">${hasInvalid ? '✓' : '○'} 錯誤數據 (選填測試)</span>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           6. PRACTICE EXAM & QUIZ
+        ========================================================= */
+        let activeQuiz = [];
+        let currentQuizMode = 'all';
+        let quizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let quizTopicStats = { A1: { total: 0, correct: 0 }, D: { total: 0, correct: 0 } };
+
+        function updateWrongCountUI() {
+            const count = appState.wrongQuestions.length;
+            const countEl = document.getElementById('quiz-wrong-count');
+            if (countEl) countEl.textContent = `目前有 ${count} 題錯題`;
+        }
+
+        function showQuizStart() {
+            document.getElementById('quiz-start-screen').classList.remove('hidden');
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            updateWrongCountUI();
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(mode) {
+            currentQuizMode = mode;
+            if (mode === 'random20') {
+                const a1Pool = shuffleArray(QUIZ_QUESTIONS.filter(q => q.topic === 'A1')).slice(0, 10);
+                const dPool = shuffleArray(QUIZ_QUESTIONS.filter(q => q.topic === 'D')).slice(0, 10);
+                activeQuiz = shuffleArray([...a1Pool, ...dPool]);
+            }
+            else if (mode === 'all') activeQuiz = [...QUIZ_QUESTIONS];
+            else if (mode === 'A1') activeQuiz = QUIZ_QUESTIONS.filter(q => q.topic === 'A1');
+            else if (mode === 'D') activeQuiz = QUIZ_QUESTIONS.filter(q => q.topic === 'D');
+            else if (mode === 'wrong') {
+                activeQuiz = QUIZ_QUESTIONS.filter(q => appState.wrongQuestions.includes(q.id));
+                if (!activeQuiz.length) {
+                    showToast('目前沒有錯題紀錄，做得好！');
+                    return;
+                }
+            }
+
+            quizIdx = 0;
+            quizScore = 0;
+            quizTopicStats = { A1: { total: 0, correct: 0 }, D: { total: 0, correct: 0 } };
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = activeQuiz[quizIdx];
+            document.getElementById('quiz-progress-label').textContent = `第 ${quizIdx + 1} / ${activeQuiz.length} 題`;
+            document.getElementById('quiz-progress-bar').style.width = `${Math.round(((quizIdx) / activeQuiz.length) * 100)}%`;
+            document.getElementById('quiz-topic-tag').textContent = q.topic === 'A1' ? 'A1 數據表示與控制' : 'D1/D2 編程與算法';
+            document.getElementById('quiz-q-text').textContent = q.q;
+
+            const labels = ['A', 'B', 'C', 'D'];
+            document.getElementById('quiz-options').innerHTML = q.opts.map((opt, i) => `
+                <button onclick="selectQuizOption(${i})" id="qopt-${i}" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition flex items-center gap-3 text-sm font-medium text-slate-800">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold flex items-center justify-center shrink-0">${labels[i]}</span>
+                    <span>${escapeHtml(opt)}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizOption(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const q = activeQuiz[quizIdx];
+            const isCorrect = idx === q.ans;
+
+            quizTopicStats[q.topic].total++;
+            if (isCorrect) {
+                quizScore++;
+                quizTopicStats[q.topic].correct++;
+                appState.wrongQuestions = appState.wrongQuestions.filter(id => id !== q.id);
+            } else {
+                if (!appState.wrongQuestions.includes(q.id)) appState.wrongQuestions.push(q.id);
+            }
+            saveState();
+            document.getElementById('quiz-progress-bar').style.width = `${Math.round(((quizIdx + 1) / activeQuiz.length) * 100)}%`;
+
+            // Style buttons
+            q.opts.forEach((_, i) => {
+                const btn = document.getElementById('qopt-' + i);
+                btn.disabled = true;
+                if (i === q.ans) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-center gap-3 text-sm font-bold';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 flex items-center gap-3 text-sm font-bold';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50/50 text-slate-400 flex items-center gap-3 text-sm';
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            fb.className = `rounded-xl p-4 text-sm space-y-1.5 border ${isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}`;
+            document.getElementById('quiz-fb-title').textContent = isCorrect ? '✓ 答對了！' : '✗ 答錯了，已自動加入錯題本';
+            document.getElementById('quiz-fb-title').className = `font-bold text-base ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+            document.getElementById('quiz-fb-trap').textContent = '⚠️ 考點陷阱：' + q.trap;
+            document.getElementById('quiz-fb-exp').textContent = q.exp;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = quizIdx === activeQuiz.length - 1 ? '查看成績分析 →' : '下一題 →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (quizIdx < activeQuiz.length - 1) {
+                quizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizSummary();
+            }
+        }
+
+        function showQuizSummary() {
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.remove('hidden');
+            const pct = Math.round((quizScore / activeQuiz.length) * 100);
+            document.getElementById('quiz-final-score').textContent = `${quizScore} / ${activeQuiz.length} (${pct}%)`;
+
+            if (currentQuizMode !== 'wrong' && (appState.quizBestScore === null || pct > appState.quizBestScore)) {
+                appState.quizBestScore = pct;
+                saveState();
+            }
+
+            const wrongBtn = document.getElementById('quiz-summary-wrong-btn');
+            wrongBtn.textContent = `重做錯題 (${appState.wrongQuestions.length})`;
+            wrongBtn.classList.toggle('hidden', appState.wrongQuestions.length === 0);
+
+            const bd = document.getElementById('quiz-breakdown');
+            bd.innerHTML = ['A1', 'D'].map(t => {
+                const st = quizTopicStats[t];
+                const name = t === 'A1' ? 'A1 數據表示與控制' : 'D1/D2 編程與算法';
+                const ratio = st.total ? `${st.correct} / ${st.total} (${Math.round((st.correct / st.total) * 100)}%)` : '未涵蓋';
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs font-bold text-slate-500">${name}</div>
+                        <div class="text-lg font-black text-slate-900 mt-1">${ratio}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           7. INITIALIZATION
+        ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderChecklist();
+            updateDashboardStats();
+            renderFcFilters();
+            renderFlashcard();
+            renderFlashcardTable();
+            switchTab('dashboard');
+
+            // Init Labs (初始化預設畫面，不計入已探索進度)
+            switchLab('twos', false);
+            renderBitSwitches();
+            convertDecToTwos();
+            renderParityBits();
+            generateParityChallenge();
+            calcImage();
+            calcAudio();
+            calcVideo();
+            resetTrace();
+            convertBase('dec');
+            fillValidationDemo('good');
+            calcRangeVisual();
+            renderBoolLab();
+            renderExprEval();
+            evalTestData();
+            updateWrongCountUI();
+
+            // Keyboard shortcuts for desktop convenience
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    resetProgressModal(false);
+                    return;
+                }
+                const tag = document.activeElement?.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+                const fcVisible = !document.getElementById('tab-flashcards').classList.contains('hidden')
+                    && !document.getElementById('fc-card-mode').classList.contains('hidden');
+                if (fcVisible) {
+                    if (e.key === 'ArrowRight') nextFlashcard();
+                    else if (e.key === 'ArrowLeft') prevFlashcard();
+                    else if (e.code === 'Space') {
+                        e.preventDefault();
+                        flipFlashcard();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
