@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中四 ICT (D1 & D2) Python 編程練習與自動批改</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts：Inter、Noto Sans TC、JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 載入 Pyodide（瀏覽器端真實 Python 3 執行引擎） -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#121316',
+                        surface: '#1b1d22',
+                        surfaceLight: '#23262e',
+                        inputBg: '#16181c',
+                        borderSubtle: '#2e323b',
+                        borderStrong: '#3d424e',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 深色質感自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #383d48;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4e5565;
+        }
+
+        /* 通用等寬程式碼字體 */
+        .code-font {
+            font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+            tab-size: 4;
+            -moz-tab-size: 4;
+        }
+
+        /* 程式編輯器與行號專屬樣式：固定像素行高確保 100% 垂直對齊，手機版 16px 避免 iOS 自動縮放 */
+        .editor-font {
+            font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
+            font-size: 16px;
+            line-height: 26px;
+            tab-size: 4;
+            -moz-tab-size: 4;
+            box-sizing: border-box;
+        }
+        @media (min-width: 640px) {
+            .editor-font {
+                font-size: 14px;
+                line-height: 24px;
+            }
+        }
+
+        /* 自訂下拉選單箭頭 */
+        .custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.9rem center;
+            background-size: 1.1rem;
+        }
+    </style>
+</head>
+<body class="bg-canvas text-slate-100 font-sans antialiased min-h-screen flex flex-col items-center py-4 px-3 sm:py-8 sm:px-5 selection:bg-blue-600/40 selection:text-white">
+
+    <!-- 主應用卡片容器 -->
+    <main class="w-full max-w-2xl bg-surface border border-borderSubtle rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+
+        <!-- 頂部狀態列：課程標題與引擎就緒指示 -->
+        <div class="px-5 pt-4 pb-3 border-b border-borderSubtle/70 flex items-center justify-between gap-2 bg-[#181a1f]">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center font-mono text-xs font-bold shrink-0">Py</span>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-semibold text-slate-100 truncate">中四 ICT 編程練習與自動批改</h1>
+                    <p class="text-[11px] text-slate-400 truncate">D1 & D2 筆記同步版（30 題・input / print，無須 def）</p>
+                </div>
+            </div>
+            <!-- Pyodide 引擎載入指示 -->
+            <div id="engine-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0 transition-colors">
+                <span id="engine-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="engine-text">載入 Python 環境...</span>
+            </div>
+        </div>
+
+        <!-- 第一區：單元分類篩選、題目選擇、進度條與題目說明 -->
+        <section class="p-5 sm:p-6 space-y-4">
+            <!-- 單元分類篩選 -->
+            <div class="space-y-1.5">
+                <label for="unit-select" class="block text-sm font-medium text-slate-300">單元分類篩選</label>
+                <select id="unit-select" class="custom-select w-full bg-inputBg border border-borderStrong hover:border-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 rounded-xl px-4 py-3 pr-10 text-sm sm:text-base text-slate-100 outline-none transition-all cursor-pointer">
+                    <!-- 由 JavaScript 動態填入 -->
+                </select>
+            </div>
+
+            <!-- 選擇練習題目 -->
+            <div class="space-y-1.5">
+                <label for="question-select" class="block text-sm font-medium text-slate-300">選擇練習題目</label>
+                <select id="question-select" class="custom-select w-full bg-inputBg border border-borderStrong hover:border-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 rounded-xl px-4 py-3 pr-10 text-sm sm:text-base text-slate-100 outline-none transition-all cursor-pointer">
+                    <!-- 由 JavaScript 動態填入 -->
+                </select>
+            </div>
+
+            <!-- 單元、難度與筆記對照標籤列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="unit-pill" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-transparent border border-slate-500/80 text-slate-200">
+                        一：輸入、輸出與運算
+                    </span>
+                    <span id="note-ref-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-borderSubtle">
+                        筆記：編程入門
+                    </span>
+                </div>
+                <span id="difficulty-pill" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#1d2536] text-blue-200 border border-blue-500/20">
+                    難度：超入門
+                </span>
+            </div>
+
+            <!-- 總進度條 (0 / 30) -->
+            <div class="flex items-center gap-3 pt-0.5">
+                <span id="progress-label" class="text-xs sm:text-sm font-medium text-slate-300 tabular-nums shrink-0">0 / 30</span>
+                <div class="flex-1 h-2 bg-[#232733] rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <span id="solved-badge" class="hidden text-xs font-medium text-emerald-400 shrink-0">✓ 已完成</span>
+            </div>
+
+            <!-- 題目敘述 -->
+            <div class="pt-1 space-y-2">
+                <p id="problem-description" class="text-[15px] sm:text-base text-slate-100 leading-relaxed tracking-wide">
+                    <!-- 動態載入題目內容 -->
+                </p>
+                <!-- 除錯題專屬提醒橫幅 -->
+                <div id="debug-notice" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs text-amber-200 flex items-center gap-2">
+                    <span class="shrink-0">🛠️</span>
+                    <span>本題為「筆記除錯實戰」：請找出程式中隱藏的錯誤並修改，改對後點擊執行即可過關！</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="border-t border-borderSubtle"></div>
+
+        <!-- 第二區：程式編輯器與控制按鈕 -->
+        <section class="p-5 sm:p-6 space-y-4">
+            <!-- 編輯器標題與操作鈕（提示與偽代碼、重設程式碼） -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <h2 class="text-sm sm:text-base font-semibold text-slate-200">程式編輯器</h2>
+                <div class="flex items-center gap-2">
+                    <button id="hint-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#32363f] hover:bg-[#3f4450] active:scale-[0.98] text-slate-100 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+                        </svg>
+                        <span>提示與偽代碼</span>
+                    </button>
+                    <button id="reset-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#32363f] hover:bg-[#3f4450] active:scale-[0.98] text-slate-100 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-slate-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>重設程式碼</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 可收合解題提示與偽代碼面板 -->
+            <div id="hint-panel" class="hidden rounded-2xl bg-[#20242e] border border-amber-500/30 p-4 space-y-3.5 text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-amber-300 mt-0.5 shrink-0">💡</span>
+                    <div class="space-y-1.5 flex-1 min-w-0">
+                        <p class="font-semibold text-amber-200">解題重點與算法思路</p>
+                        <p id="hint-text" class="text-slate-200 leading-relaxed whitespace-pre-wrap"></p>
+                    </div>
+                </div>
+
+                <!-- 偽代碼對照區（完全採用學校筆記偽代碼格式） -->
+                <div class="space-y-1.5 pt-2 border-t border-borderSubtle/80">
+                    <p class="text-xs font-semibold text-sky-300">📝 對應偽代碼（學校筆記格式）</p>
+                    <pre id="pseudocode-box" class="code-font bg-inputBg border border-borderSubtle rounded-xl p-3 text-xs text-sky-200/90 overflow-x-auto whitespace-pre"></pre>
+                </div>
+
+                <!-- 參考解答次級摺疊 -->
+                <div class="pt-2 border-t border-borderSubtle/80">
+                    <button id="toggle-solution-btn" type="button" class="text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors cursor-pointer">
+                        查看參考 Python 解答 ▾
+                    </button>
+                    <div id="solution-box" class="hidden mt-2.5 space-y-2">
+                        <pre id="solution-code" class="code-font bg-inputBg border border-borderSubtle rounded-xl p-3 text-xs sm:text-sm text-emerald-300 overflow-x-auto whitespace-pre"></pre>
+                        <button id="apply-solution-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-slate-100 transition-colors cursor-pointer">
+                            套用到編輯器
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 附行號程式碼編輯器 -->
+            <div class="rounded-2xl bg-inputBg border border-borderStrong focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 overflow-hidden transition-all">
+                <div class="flex h-64 sm:h-72 relative w-full">
+                    <!-- 左側行號欄 -->
+                    <div id="line-numbers" aria-hidden="true" class="editor-font select-none text-right text-slate-500 bg-[#15171b] border-r border-borderSubtle pt-3.5 pb-10 px-3 w-12 shrink-0 overflow-hidden whitespace-pre">1</div>
+                    <!-- 程式碼輸入區 -->
+                    <textarea id="code-editor" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                        class="editor-font flex-1 min-w-0 w-full h-full bg-transparent text-slate-100 p-3.5 pb-6 m-0 border-0 resize-none focus:outline-none overflow-auto whitespace-pre"
+                        aria-label="Python 程式碼編輯器"></textarea>
+                </div>
+            </div>
+
+            <!-- 底部提示文字 + 藍色執行按鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <p class="text-xs sm:text-sm text-slate-400 leading-snug">
+                    系統自動代入測試輸入，並核對 <code class="code-font text-slate-300">print()</code> 輸出結果
+                </p>
+                <button id="run-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm sm:text-base font-semibold text-white bg-[#1a56db] hover:bg-[#2563eb] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-blue-900/30 transition-all cursor-pointer">
+                    <svg id="run-icon" class="w-4 h-4 fill-current shrink-0" viewBox="0 0 20 20">
+                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                    </svg>
+                    <svg id="run-spinner" class="hidden w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span id="run-btn-text">執行並自動批改</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 分隔線 -->
+        <div class="border-t border-borderSubtle"></div>
+
+        <!-- 第三區：自動批改結果 -->
+        <section class="p-5 sm:p-6 space-y-4 bg-[#191b20]">
+            <!-- 批改結果標頭與通過計數標籤 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-semibold text-slate-200">自動批改結果</h2>
+                    <span id="error-type-pill" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold"></span>
+                </div>
+                <span id="result-summary-pill" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#222633] text-slate-300 border border-borderSubtle transition-colors">
+                    尚未執行測試
+                </span>
+            </div>
+
+            <!-- 執行錯誤提示框（語法錯誤時顯示） -->
+            <div id="global-error-box" class="hidden rounded-2xl bg-rose-950/50 border border-rose-500/40 p-3.5 text-xs sm:text-sm font-mono text-rose-200 whitespace-pre-wrap break-words"></div>
+
+            <!-- 測試案例清單容器 -->
+            <div id="test-results-list" class="rounded-2xl bg-inputBg border border-borderStrong divide-y divide-borderSubtle overflow-hidden">
+                <!-- 由 JavaScript 動態渲染每筆測試案例 -->
+            </div>
+
+            <!-- 底部上一題／下一題快速導覽 -->
+            <div class="flex items-center justify-between pt-2">
+                <button id="prev-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surfaceLight hover:bg-[#2f333e] disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-borderSubtle transition-colors cursor-pointer">
+                    ← 上一題
+                </button>
+                <span id="nav-counter" class="text-xs text-slate-400 tabular-nums">第 1 / 30 題</span>
+                <button id="next-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surfaceLight hover:bg-[#2f333e] disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-borderSubtle transition-colors cursor-pointer">
+                    下一題 →
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 輕量提示氣泡 (Toast) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-800/95 text-slate-100 text-xs sm:text-sm font-medium border border-slate-600/80 shadow-xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 30 道完全對照《中四 ICT D1 & D2》筆記之題庫（全 input / print，零 def）
+        // =========================================================================
+        const UNITS = [
+            '一：輸入、輸出與運算',
+            '二：選擇結構與布爾邏輯',
+            '三：迭代循環 (for / while)',
+            '四：列表入門與統計',
+            '五：搜尋、排序與移位',
+            '六：程式測試與除錯實戰'
+        ];
+
+        const QUESTIONS = [
+            // ================= 單元一：輸入、輸出與運算 (1-5) =================
+            {
+                id: 1,
+                unit: '一：輸入、輸出與運算',
+                noteRef: '編程入門 P.6–7・輸出與輸入',
+                title: '輸入姓名並印出問候語',
+                difficulty: '超入門',
+                description: '請讀取用家輸入的姓名到變量 name，然後使用 print() 印出「Hi <姓名>」（例如輸入 Sam，輸出 Hi Sam）。提示：在 print() 中用逗號 (,) 分隔字串和變量，系統會自動加上一個空白格。',
+                starterCode: 'name = input()\n# 請使用 print("Hi", name) 輸出問候語\n',
+                hint: '在第二行加上 print("Hi", name)，Python 就會在 "Hi" 和 name 之間自動加上空白格並列印出來！',
+                pseudocode: '輸入 name\n輸出 "Hi", name',
+                solution: 'name = input()\nprint("Hi", name)\n',
+                tests: [
+                    { stdin: 'Sam', inputDisplay: 'Sam', expected: 'Hi Sam', tag: '正常數據' },
+                    { stdin: 'Joe', inputDisplay: 'Joe', expected: 'Hi Joe', tag: '正常數據' },
+                    { stdin: 'Amy', inputDisplay: 'Amy', expected: 'Hi Amy', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 2,
+                unit: '一：輸入、輸出與運算',
+                noteRef: '編程入門 P.12・長方形面積與周界',
+                title: '計算長方形面積與周界',
+                difficulty: '超入門',
+                description: '程式會依次輸入長方形的長 length 和闊 width（皆為整數）。請計算長方形的面積（長 × 闊）及周界（(長 + 闊) × 2），並分兩行印出：第一行印出面積，第二行印出周界。',
+                starterCode: 'length = int(input())\nwidth = int(input())\n# 請計算面積與周界，並分別用 print() 輸出\narea = 0\nperimeter = 0\nprint(area)\nprint(perimeter)\n',
+                hint: '在 Python 中乘號是 *。把 area 改成 length * width，perimeter 改成 (length + width) * 2（記得加括號先算加法！）。',
+                pseudocode: '輸入 length\n輸入 width\narea ← length * width\nperimeter ← (length + width) * 2\n輸出 area\n輸出 perimeter',
+                solution: 'length = int(input())\nwidth = int(input())\narea = length * width\nperimeter = (length + width) * 2\nprint(area)\nprint(perimeter)\n',
+                tests: [
+                    { stdin: '20\n15', inputDisplay: 'length = 20, width = 15', expected: '300\n70', tag: '正常數據' },
+                    { stdin: '35\n20', inputDisplay: 'length = 35, width = 20', expected: '700\n110', tag: '正常數據' },
+                    { stdin: '5\n5', inputDisplay: 'length = 5, width = 5', expected: '25\n20', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 3,
+                unit: '一：輸入、輸出與運算',
+                noteRef: '編程入門 P.11・整除 (//) 與餘數 (%)',
+                title: '小柔跑步計時秒數轉換',
+                difficulty: '入門',
+                description: '小柔跑步用的計時器以「秒」作單位。請輸入總秒數 time（整數），利用整除運算符 // 算出分鐘 minutes，利用餘數運算符 % 算出餘下秒數 seconds，並按格式輸出（例如輸入 500 輸出 8 minute(s) and 20 second(s).）。',
+                starterCode: 'time = int(input())\n# 1. 用 // 60 計算分鐘\nminutes = 0\n# 2. 用 % 60 計算剩餘秒數\nseconds = 0\nprint(minutes, "minute(s) and", seconds, "second(s).")\n',
+                hint: '1 分鐘 = 60 秒。把 minutes = 0 改成 minutes = time // 60，把 seconds = 0 改成 seconds = time % 60 即可！',
+                pseudocode: '輸入 time\nminutes ← time DIV 60\nseconds ← time MOD 60\n輸出 minutes, "minute(s) and", seconds, "second(s)."',
+                solution: 'time = int(input())\nminutes = time // 60\nseconds = time % 60\nprint(minutes, "minute(s) and", seconds, "second(s).")\n',
+                tests: [
+                    { stdin: '500', inputDisplay: 'time = 500', expected: '8 minute(s) and 20 second(s).', tag: '正常數據' },
+                    { stdin: '130', inputDisplay: 'time = 130', expected: '2 minute(s) and 10 second(s).', tag: '正常數據' },
+                    { stdin: '60', inputDisplay: 'time = 60', expected: '1 minute(s) and 0 second(s).', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 4,
+                unit: '一：輸入、輸出與運算',
+                noteRef: '編程入門 P.13、P.38・能量公式與 round()',
+                title: '計算加熱一杯水所需的能量',
+                difficulty: '入門',
+                description: '加熱一杯水的公式為：能量 Energy = 質量 m × 比熱容量 c × 溫度變化 T。請依次輸入浮點數 m、c、T，計算 Energy 後使用內置函數 round(Energy, 1) 四捨五入至 1 位小數並輸出。',
+                starterCode: 'm = float(input())\nc = float(input())\nT = float(input())\n# 請計算 Energy 並四捨五入至 1 位小數後輸出\nEnergy = 0\nprint(round(Energy, 1))\n',
+                hint: '只要把 Energy = 0 改成 Energy = m * c * T，最後一行的 round(Energy, 1) 就會自動將結果四捨五入至 1 位小數並印出。',
+                pseudocode: '輸入 m\n輸入 c\n輸入 T\nEnergy ← m * c * T\n輸出 Energy',
+                solution: 'm = float(input())\nc = float(input())\nT = float(input())\nEnergy = m * c * T\nprint(round(Energy, 1))\n',
+                tests: [
+                    { stdin: '2\n4.2\n10', inputDisplay: 'm = 2, c = 4.2, T = 10', expected: '84.0', tag: '正常數據' },
+                    { stdin: '1.5\n4.2\n20', inputDisplay: 'm = 1.5, c = 4.2, T = 20', expected: '126.0', tag: '正常數據' },
+                    { stdin: '0.5\n4.2\n0', inputDisplay: 'm = 0.5, c = 4.2, T = 0', expected: '0.0', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 5,
+                unit: '一：輸入、輸出與運算',
+                noteRef: '編程入門 P.14・math 函數庫與畢氏定理',
+                title: '畢氏定理計算直角三角形斜邊',
+                difficulty: '輕鬆基礎',
+                description: '小明想運用畢氏定理（c = 開方(a² + b²)）計算斜邊長度。請匯入 math 函數庫，依次輸入兩條直角邊 a 和 b（浮點數），利用 math.sqrt() 和次方 ** 計算斜邊 c，並印出「Hypotenuse side is <c>」。',
+                starterCode: 'import math\na = float(input())\nb = float(input())\n# 請用 math.sqrt() 和 ** 2 計算斜邊 c\nc = 0\nprint("Hypotenuse side is", c)\n',
+                hint: '在 Python 中，平方寫成 a ** 2，開方寫成 math.sqrt(...)。把 c = 0 改成 c = math.sqrt(a ** 2 + b ** 2) 就完成了！',
+                pseudocode: '輸入 a\n輸入 b\nc ← sqrt(a ^ 2 + b ^ 2)\n輸出 "Hypotenuse side is", c',
+                solution: 'import math\na = float(input())\nb = float(input())\nc = math.sqrt(a ** 2 + b ** 2)\nprint("Hypotenuse side is", c)\n',
+                tests: [
+                    { stdin: '4\n3', inputDisplay: 'a = 4, b = 3', expected: 'Hypotenuse side is 5.0', tag: '正常數據' },
+                    { stdin: '6\n8', inputDisplay: 'a = 6, b = 8', expected: 'Hypotenuse side is 10.0', tag: '正常數據' },
+                    { stdin: '5\n12', inputDisplay: 'a = 5, b = 12', expected: 'Hypotenuse side is 13.0', tag: '正常數據' }
+                ]
+            },
+
+            // ================= 單元二：選擇結構與布爾邏輯 (6-10) =================
+            {
+                id: 6,
+                unit: '二：選擇結構與布爾邏輯',
+                noteRef: '編程入門 P.17・if...else 條件語句',
+                title: '測驗成績合格與否判斷',
+                difficulty: '超入門',
+                description: '輸入學生的測驗分數 mark（浮點數）。如果 mark 大於或等於 50，印出 "Pass"；否則印出 "Fail"。',
+                starterCode: 'mark = float(input())\n# 請修改判斷條件為 mark >= 50\nif mark >= 0:\n    print("Pass")\nelse:\n    print("Fail")\n',
+                hint: '第 3 行的條件目前是 mark >= 0，請把 0 改成 50，記得條件後面一定要保留冒號「:」喔！',
+                pseudocode: '輸入 mark\n如果 mark >= 50 則\n    輸出 "Pass"\n否則\n    輸出 "Fail"',
+                solution: 'mark = float(input())\nif mark >= 50:\n    print("Pass")\nelse:\n    print("Fail")\n',
+                tests: [
+                    { stdin: '100', inputDisplay: 'mark = 100', expected: 'Pass', tag: '正常數據' },
+                    { stdin: '50', inputDisplay: 'mark = 50', expected: 'Pass', tag: '邊界數據' },
+                    { stdin: '49', inputDisplay: 'mark = 49', expected: 'Fail', tag: '邊界數據' },
+                    { stdin: '40', inputDisplay: 'mark = 40', expected: 'Fail', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 7,
+                unit: '二：選擇結構與布爾邏輯',
+                noteRef: '編程入門 P.25・if...elif...else 與 BMI',
+                title: 'BMI 健康狀況分級判斷',
+                difficulty: '入門',
+                description: '輸入浮點數 bmi，按筆記標準輸出健康狀況：少於 18.5 輸出 "Underweight"；18.5 至 22.9（<= 22.9）輸出 "Normal weight"；23 至 24.9（<= 24.9）輸出 "Overweight"；25 或以上輸出 "Obesity"。',
+                starterCode: 'bmi = float(input())\nif bmi < 18.5:\n    print("Underweight")\n# 請補上 elif bmi <= 22.9 與 elif bmi <= 24.9 的分支\nelse:\n    print("Obesity")\n',
+                hint: '在 if 和 else 中間加入兩段 elif：\nelif bmi <= 22.9:\n    print("Normal weight")\nelif bmi <= 24.9:\n    print("Overweight")',
+                pseudocode: '輸入 bmi\n如果 bmi < 18.5 則\n    輸出 "Underweight"\n否則如果 bmi <= 22.9 則\n    輸出 "Normal weight"\n否則如果 bmi <= 24.9 則\n    輸出 "Overweight"\n否則\n    輸出 "Obesity"',
+                solution: 'bmi = float(input())\nif bmi < 18.5:\n    print("Underweight")\nelif bmi <= 22.9:\n    print("Normal weight")\nelif bmi <= 24.9:\n    print("Overweight")\nelse:\n    print("Obesity")\n',
+                tests: [
+                    { stdin: '17.5', inputDisplay: 'bmi = 17.5', expected: 'Underweight', tag: '正常數據' },
+                    { stdin: '18.5', inputDisplay: 'bmi = 18.5', expected: 'Normal weight', tag: '邊界數據' },
+                    { stdin: '22.9', inputDisplay: 'bmi = 22.9', expected: 'Normal weight', tag: '邊界數據' },
+                    { stdin: '24.0', inputDisplay: 'bmi = 24.0', expected: 'Overweight', tag: '正常數據' },
+                    { stdin: '25.0', inputDisplay: 'bmi = 25.0', expected: 'Obesity', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 8,
+                unit: '二：選擇結構與布爾邏輯',
+                noteRef: '編程入門 P.26・餘數與四社編配',
+                title: '按學號順序編配學校四社',
+                difficulty: '入門',
+                description: '學校按學號把學生編入四社：學號除以 4 餘 1 為 "RED"、餘 2 為 "ORANGE"、餘 3 為 "GREEN"、餘 0 為 "BLUE"。請輸入學號 num（整數），計算 group = num % 4 後輸出對應社別。',
+                starterCode: 'num = int(input())\ngroup = num % 4\nif group == 1:\n    print("RED")\n# 請補上其餘三個社別的判斷 (ORANGE, GREEN, BLUE)\n',
+                hint: '使用 elif group == 2: 印出 "ORANGE"，elif group == 3: 印出 "GREEN"，最後用 else: 印出 "BLUE"。注意判斷相等要用兩個等號 ==！',
+                pseudocode: '輸入 num\ngroup ← num MOD 4\n如果 group = 1 則\n    輸出 "RED"\n否則如果 group = 2 則\n    輸出 "ORANGE"\n否則如果 group = 3 則\n    輸出 "GREEN"\n否則\n    輸出 "BLUE"',
+                solution: 'num = int(input())\ngroup = num % 4\nif group == 1:\n    print("RED")\nelif group == 2:\n    print("ORANGE")\nelif group == 3:\n    print("GREEN")\nelse:\n    print("BLUE")\n',
+                tests: [
+                    { stdin: '1', inputDisplay: 'num = 1', expected: 'RED', tag: '正常數據' },
+                    { stdin: '2', inputDisplay: 'num = 2', expected: 'ORANGE', tag: '正常數據' },
+                    { stdin: '23', inputDisplay: 'num = 23', expected: 'GREEN', tag: '正常數據' },
+                    { stdin: '4', inputDisplay: 'num = 4', expected: 'BLUE', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 9,
+                unit: '二：選擇結構與布爾邏輯',
+                noteRef: '編程入門 P.25・分數有效性與嵌套條件',
+                title: '分數有效性檢查與合格判斷',
+                difficulty: '輕鬆基礎',
+                description: '請輸入分數 score（浮點數）。先用 and 檢查分數是否在 0 至 100 之間（包括 0 和 100）：若在範圍內，再判斷 >= 50 輸出 "Pass"、否則輸出 "Fail"；若超出範圍則輸出 "Not a valid score"。',
+                starterCode: 'score = float(input())\n# 請在 if 條件中補上 and score <= 100\nif score >= 0:\n    if score >= 50:\n        print("Pass")\n    else:\n        print("Fail")\nelse:\n    print("Not a valid score")\n',
+                hint: '這就是筆記第 25 頁的嵌套條件語句！把第 3 行改成 if score >= 0 and score <= 100:，就能同時防止負分和超過 100 分的無效輸入。',
+                pseudocode: '輸入 score\n如果 (score >= 0 AND score <= 100) 則\n    如果 score >= 50 則\n        輸出 "Pass"\n    否則\n        輸出 "Fail"\n否則\n    輸出 "Not a valid score"',
+                solution: 'score = float(input())\nif score >= 0 and score <= 100:\n    if score >= 50:\n        print("Pass")\n    else:\n        print("Fail")\nelse:\n    print("Not a valid score")\n',
+                tests: [
+                    { stdin: '75', inputDisplay: 'score = 75', expected: 'Pass', tag: '正常數據' },
+                    { stdin: '50', inputDisplay: 'score = 50', expected: 'Pass', tag: '邊界數據' },
+                    { stdin: '49', inputDisplay: 'score = 49', expected: 'Fail', tag: '邊界數據' },
+                    { stdin: '-5', inputDisplay: 'score = -5', expected: 'Not a valid score', tag: '錯誤數據' },
+                    { stdin: '105', inputDisplay: 'score = 105', expected: 'Not a valid score', tag: '錯誤數據' }
+                ]
+            },
+            {
+                id: 10,
+                unit: '二：選擇結構與布爾邏輯',
+                noteRef: '編程入門 P.26・布爾邏輯 (or 與 and)',
+                title: '戲院票價計算系統',
+                difficulty: '輕鬆基礎',
+                description: '程式會依次輸入顧客年齡 age（整數）及是否學生 isStudent（"Y" 或 "N"）。小童（11 歲或以下）或長者（65 歲或以上）印出 100；否則若 25 歲或以下且持有學生證（isStudent == "Y"）印出 150；其餘成人印出 200。',
+                starterCode: 'age = int(input())\nisStudent = input()\n# 1. 小童 (<= 11) 或 長者 (>= 65) 輸出 100\n# 2. 學生 (<= 25 且 isStudent == "Y") 輸出 150\n# 3. 其餘輸出 200\nif age <= 11 or age >= 65:\n    print(100)\nelse:\n    print(200)\n',
+                hint: '在 if 和 else 中間加上學生優惠條件：\nelif age <= 25 and isStudent == "Y":\n    print(150)',
+                pseudocode: '輸入 age\n輸入 isStudent\n如果 age <= 11 OR age >= 65 則\n    輸出 100\n否則如果 age <= 25 AND isStudent = "Y" 則\n    輸出 150\n否則\n    輸出 200',
+                solution: 'age = int(input())\nisStudent = input()\nif age <= 11 or age >= 65:\n    print(100)\nelif age <= 25 and isStudent == "Y":\n    print(150)\nelse:\n    print(200)\n',
+                tests: [
+                    { stdin: '10\nN', inputDisplay: 'age = 10, isStudent = "N"', expected: '100', tag: '正常數據' },
+                    { stdin: '65\nN', inputDisplay: 'age = 65, isStudent = "N"', expected: '100', tag: '邊界數據' },
+                    { stdin: '18\nY', inputDisplay: 'age = 18, isStudent = "Y"', expected: '150', tag: '正常數據' },
+                    { stdin: '20\nN', inputDisplay: 'age = 20, isStudent = "N"', expected: '200', tag: '正常數據' },
+                    { stdin: '30\nY', inputDisplay: 'age = 30, isStudent = "Y"', expected: '200', tag: '正常數據' }
+                ]
+            },
+
+            // ================= 單元三：迭代循環 (for / while) (11-15) =================
+            {
+                id: 11,
+                unit: '三：迭代循環 (for / while)',
+                noteRef: '編程入門 P.37・便利店星星印花',
+                title: '便利店消費換星星印花',
+                difficulty: '超入門',
+                description: '便利店消費每滿 $10 可獲 1 粒星星（例如 $49 可獲 4 粒）。請輸入消費金額 amount（浮點數），計算星星數量 star = int(amount / 10)，再用 for 循環配合 print("*", end="") 在同一行印出所有星星。',
+                starterCode: 'amount = float(input())\nstar = int(amount / 10)\nfor i in range(0, star):\n    # 請用 print("*", end="") 印出星星而不換行\n    pass\n',
+                hint: '把 pass 刪除，換成 print("*", end="")（注意保持 4 格縮排）。加上 end="" 會令每次印出 "*" 後不換行！',
+                pseudocode: '輸入 amount\nstar ← int(amount / 10)\n設 i 由 0 至 star - 1\n    輸出 "*" (不換行)',
+                solution: 'amount = float(input())\nstar = int(amount / 10)\nfor i in range(0, star):\n    print("*", end="")\n',
+                tests: [
+                    { stdin: '49', inputDisplay: 'amount = 49', expected: '****', tag: '正常數據' },
+                    { stdin: '30', inputDisplay: 'amount = 30', expected: '***', tag: '正常數據' },
+                    { stdin: '10', inputDisplay: 'amount = 10', expected: '*', tag: '邊界數據' },
+                    { stdin: '5', inputDisplay: 'amount = 5', expected: '', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 12,
+                unit: '三：迭代循環 (for / while)',
+                noteRef: '編程入門 P.38・首 X 個 Y 的倍數',
+                title: '輸出首 X 個 Y 的倍數',
+                difficulty: '入門',
+                description: '請依次輸入兩個正整數 X 和 Y，然後利用 for i in range(1, X + 1): 逐行輸出首 X 個「Y 的倍數」（例如 X = 4、Y = 3 時，分四行輸出 3、6、9、12）。',
+                starterCode: 'X = int(input())\nY = int(input())\nfor i in range(1, X + 1):\n    # 請輸出 Y 乘以 i\n    pass\n',
+                hint: '當 i 依序由 1 數到 X 時，Y * i 就是第 i 個倍數。只要把 pass 改成 print(Y * i) 就能過關！',
+                pseudocode: '輸入 X\n輸入 Y\n設 i 由 1 至 X\n    輸出 Y * i',
+                solution: 'X = int(input())\nY = int(input())\nfor i in range(1, X + 1):\n    print(Y * i)\n',
+                tests: [
+                    { stdin: '4\n3', inputDisplay: 'X = 4, Y = 3', expected: '3\n6\n9\n12', tag: '正常數據' },
+                    { stdin: '3\n5', inputDisplay: 'X = 3, Y = 5', expected: '5\n10\n15', tag: '正常數據' },
+                    { stdin: '1\n7', inputDisplay: 'X = 1, Y = 7', expected: '7', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 13,
+                unit: '三：迭代循環 (for / while)',
+                noteRef: '編程入門 P.39・計算 1 加到 X 總和',
+                title: '計算 1 加到 X 的總和',
+                difficulty: '入門',
+                description: '輸入正整數 X，利用 for 循環把 1 + 2 + ... + X 的所有數字累加到 total 裡面，最後印出總和（例如輸入 5 時輸出 15）。',
+                starterCode: 'X = int(input())\ntotal = 0\nfor i in range(1, X + 1):\n    # 把目前的 i 加進 total\n    pass\nprint(total)\n',
+                hint: '把 pass 換成 total = total + i。循環每執行一次，就會把 i 累加到 total，跑完循環後 print(total) 就會輸出最終答案！',
+                pseudocode: '輸入 X\ntotal ← 0\n設 i 由 1 至 X\n    total ← total + i\n輸出 total',
+                solution: 'X = int(input())\ntotal = 0\nfor i in range(1, X + 1):\n    total = total + i\nprint(total)\n',
+                tests: [
+                    { stdin: '5', inputDisplay: 'X = 5', expected: '15', tag: '正常數據' },
+                    { stdin: '10', inputDisplay: 'X = 10', expected: '55', tag: '正常數據' },
+                    { stdin: '1', inputDisplay: 'X = 1', expected: '1', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 14,
+                unit: '三：迭代循環 (for / while)',
+                noteRef: '編程入門 P.29、P.33・倒數 for 循環',
+                title: '由 n 倒數至 1 逐行輸出',
+                difficulty: '入門',
+                description: '請輸入正整數 n，使用倒數的 for 循環由 n 每次減 1 倒數至 1，每行輸出一個數字（例如輸入 3 時，分三行輸出 3、2、1）。',
+                starterCode: 'n = int(input())\n# range(n, 0, -1) 會由 n 每次遞減 1，直至 1（不包括 0）\nfor i in range(n, 0, -1):\n    pass\n',
+                hint: '倒數範圍 range(n, 0, -1) 已經寫好了！只要把 pass 改成 print(i) 就會依序印出 n、n-1 ... 直到 1。',
+                pseudocode: '輸入 n\n設 i 由 n 下至 1\n    輸出 i',
+                solution: 'n = int(input())\nfor i in range(n, 0, -1):\n    print(i)\n',
+                tests: [
+                    { stdin: '3', inputDisplay: 'n = 3', expected: '3\n2\n1', tag: '正常數據' },
+                    { stdin: '5', inputDisplay: 'n = 5', expected: '5\n4\n3\n2\n1', tag: '正常數據' },
+                    { stdin: '1', inputDisplay: 'n = 1', expected: '1', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 15,
+                unit: '三：迭代循環 (for / while)',
+                noteRef: '編程入門 P.34、P.39・while 後測循環驗證',
+                title: '要求重新輸入直至得到正數',
+                difficulty: '輕鬆基礎',
+                description: '設計一個輸入驗證程式：讀取浮點數 num，只要 num 小於或等於 0，就用 while 循環要求用家再次輸入 num；直至輸入正數後離開循環，印出「<num> is a positive number.」。',
+                starterCode: 'num = float(input())\n# 當 num <= 0 時，在循環內重新讀取 num = float(input())\nwhile num <= 0:\n    pass\nprint(num, "is a positive number.")\n',
+                hint: '把 while 裡面的 pass 改成 num = float(input())。只要輸入的數字不是正數，程式就會一直讀取下一行輸入，直到讀到正數才印出結果！',
+                pseudocode: '重複\n    輸入 num\n直至 num > 0\n輸出 num, "is a positive number."',
+                solution: 'num = float(input())\nwhile num <= 0:\n    num = float(input())\nprint(num, "is a positive number.")\n',
+                tests: [
+                    { stdin: '-4\n0\n-5\n9', inputDisplay: '依序輸入：-4 → 0 → -5 → 9', expected: '9.0 is a positive number.', tag: '正常數據' },
+                    { stdin: '5', inputDisplay: '依序輸入：5', expected: '5.0 is a positive number.', tag: '邊界數據' },
+                    { stdin: '0\n0.5', inputDisplay: '依序輸入：0 → 0.5', expected: '0.5 is a positive number.', tag: '邊界數據' }
+                ]
+            },
+
+            // ================= 單元四：列表入門與統計 (16-20) =================
+            {
+                id: 16,
+                unit: '四：列表入門與統計',
+                noteRef: '綜合解難 P.8・修改與輸出列表項目',
+                title: '登山社出席名單更新',
+                difficulty: '超入門',
+                description: '登山社名單為 team = ["Mike", "Amy", "Billy"]。Mike 有事未能出席，請輸入代替他的新同學名字 new_member，更新列表索引 0 的項目（team[0]），再用 for 循環逐行印出 3 位出席者。',
+                starterCode: 'team = ["Mike", "Amy", "Billy"]\nnew_member = input()\n# 1. 把 team[0] 更新成 new_member\n\n# 2. 用 for 循環逐行印出 team[j]\nfor j in range(0, 3):\n    print(team[j])\n',
+                hint: 'Python 列表的索引由 0 開始，Mike 在索引 0。只要在第 4 行補上 team[0] = new_member 就完成了！',
+                pseudocode: 'team ← ["Mike", "Amy", "Billy"]\n輸入 new_member\nteam[0] ← new_member\n設 j 由 0 至 2\n    輸出 team[j]',
+                solution: 'team = ["Mike", "Amy", "Billy"]\nnew_member = input()\nteam[0] = new_member\nfor j in range(0, 3):\n    print(team[j])\n',
+                tests: [
+                    { stdin: 'Stephen', inputDisplay: 'new_member = "Stephen"', expected: 'Stephen\nAmy\nBilly', tag: '正常數據' },
+                    { stdin: 'Ken', inputDisplay: 'new_member = "Ken"', expected: 'Ken\nAmy\nBilly', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 17,
+                unit: '四：列表入門與統計',
+                noteRef: '綜合解難 P.8・循環更新列表項目',
+                title: '保險供款統一加收行政費',
+                difficulty: '入門',
+                description: '保險經紀 Ken 把四位客戶的月費存於列表 fees = [1050, 1000, 2000, 2500]。現需向所有客戶加收一筆固定行政費 extra（整數），請用 for 循環更新每一項費用，最後用 print(fees) 輸出整個列表。',
+                starterCode: 'fees = [1050, 1000, 2000, 2500]\nextra = int(input())\nfor k in range(0, 4):\n    # 把 fees[k] 加上 extra\n    pass\nprint(fees)\n',
+                hint: '把 pass 換成 fees[k] = fees[k] + extra，循環就會依序把索引 0, 1, 2, 3 的月費全部加上行政費！',
+                pseudocode: 'fees ← [1050, 1000, 2000, 2500]\n輸入 extra\n設 k 由 0 至 3\n    fees[k] ← fees[k] + extra\n輸出 fees',
+                solution: 'fees = [1050, 1000, 2000, 2500]\nextra = int(input())\nfor k in range(0, 4):\n    fees[k] = fees[k] + extra\nprint(fees)\n',
+                tests: [
+                    { stdin: '50', inputDisplay: 'extra = 50', expected: '[1100, 1050, 2050, 2550]', tag: '正常數據' },
+                    { stdin: '100', inputDisplay: 'extra = 100', expected: '[1150, 1100, 2100, 2600]', tag: '正常數據' },
+                    { stdin: '0', inputDisplay: 'extra = 0', expected: '[1050, 1000, 2000, 2500]', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 18,
+                unit: '四：列表入門與統計',
+                noteRef: '綜合解難 P.9–10・列表求總和與平均',
+                title: '計算跑步總時間與平均時間',
+                difficulty: '入門',
+                description: '下方已幫你讀入各段 100 米跑步秒數到列表 time。請使用 len(time) 取得長度 L，再用 for 循環計算總時間 total，以及平均時間 avg = total / L，第一行印出 total，第二行印出 avg。',
+                starterCode: '# 以下 4 行負責讀入測試列表 time，無須修改\nL = int(input())\ntime = [0] * L\nfor k in range(0, L):\n    time[k] = float(input())\n\n# 請計算列表總和 total 與平均值 avg\ntotal = 0\nfor i in range(0, L):\n    pass\navg = 0\nprint(total)\nprint(avg)\n',
+                hint: '步驟 1：把循環裡的 pass 改成 total = total + time[i]。\n步驟 2：把 avg = 0 改成 avg = total / L。',
+                pseudocode: 'total ← 0\nL ← len(time)\n設 i 由 0 至 L - 1\n    total ← total + time[i]\navg ← total / L\n輸出 total\n輸出 avg',
+                solution: 'L = int(input())\ntime = [0] * L\nfor k in range(0, L):\n    time[k] = float(input())\n\ntotal = 0\nfor i in range(0, L):\n    total = total + time[i]\navg = total / L\nprint(total)\nprint(avg)\n',
+                tests: [
+                    { stdin: '4\n15.0\n14.5\n15.5\n16.0', inputDisplay: 'time = [15.0, 14.5, 15.5, 16.0]', expected: '61.0\n15.25', tag: '正常數據' },
+                    { stdin: '3\n10.0\n20.0\n30.0', inputDisplay: 'time = [10.0, 20.0, 30.0]', expected: '60.0\n20.0', tag: '正常數據' },
+                    { stdin: '2\n12.5\n13.5', inputDisplay: 'time = [12.5, 13.5]', expected: '26.0\n13.0', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 19,
+                unit: '四：列表入門與統計',
+                noteRef: '綜合解難 P.16–17・點算列表項目',
+                title: '點算測驗達標人數',
+                difficulty: '入門',
+                description: '林老師把 10 位學生的測驗成績記錄在列表 mark 中。請輸入達標分數線 passing（整數），利用 for 循環點算有多少位學生的分數大於或等於 passing，並輸出總人數 count。',
+                starterCode: 'mark = [87, 45, 79, 100, 50, 35, 90, 100, 60, 80]\npassing = int(input())\ncount = 0\nfor i in range(0, 10):\n    # 如果 mark[i] >= passing，就把 count 加 1\n    pass\nprint(count)\n',
+                hint: '把 pass 換成以下兩行（注意 if 內的縮排）：\nif mark[i] >= passing:\n    count = count + 1',
+                pseudocode: 'count ← 0\n設 i 由 0 至 9\n    如果 mark[i] >= passing 則\n        count ← count + 1\n輸出 count',
+                solution: 'mark = [87, 45, 79, 100, 50, 35, 90, 100, 60, 80]\npassing = int(input())\ncount = 0\nfor i in range(0, 10):\n    if mark[i] >= passing:\n        count = count + 1\nprint(count)\n',
+                tests: [
+                    { stdin: '50', inputDisplay: 'passing = 50', expected: '8', tag: '正常數據' },
+                    { stdin: '80', inputDisplay: 'passing = 80', expected: '5', tag: '正常數據' },
+                    { stdin: '100', inputDisplay: 'passing = 100', expected: '2', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 20,
+                unit: '四：列表入門與統計',
+                noteRef: '綜合解難 P.20–21・找出最大與最小值',
+                title: '找出成績中的最高分與最低分',
+                difficulty: '輕鬆基礎',
+                description: '下方已讀入成績列表 mark。請按照筆記的方法：先設 highest = mark[0] 與 lowest = mark[0]，再用 for i in range(1, len(mark)): 逐一比較更新，最後第一行輸出最高分、第二行輸出最低分。',
+                starterCode: '# 以下 4 行負責讀入成績列表 mark，無須修改\nL = int(input())\nmark = [0] * L\nfor k in range(0, L):\n    mark[k] = int(input())\n\n# 請使用 for 循環找出 highest 和 lowest\nhighest = mark[0]\nlowest = mark[0]\nfor i in range(1, L):\n    if mark[i] > highest:\n        highest = mark[i]\n    # 請在此補上判斷 lowest 的 if 語句\nprint(highest)\nprint(lowest)\n',
+                hint: '最高分的寫法已經示範給你看了！只要仿照它，在循環內加上兩行檢查最低分：\nif mark[i] < lowest:\n    lowest = mark[i]',
+                pseudocode: 'highest ← mark[0]\nlowest ← mark[0]\n設 i 由 1 至 L - 1\n    如果 mark[i] > highest 則\n        highest ← mark[i]\n    如果 mark[i] < lowest 則\n        lowest ← mark[i]\n輸出 highest\n輸出 lowest',
+                solution: 'L = int(input())\nmark = [0] * L\nfor k in range(0, L):\n    mark[k] = int(input())\n\nhighest = mark[0]\nlowest = mark[0]\nfor i in range(1, L):\n    if mark[i] > highest:\n        highest = mark[i]\n    if mark[i] < lowest:\n        lowest = mark[i]\nprint(highest)\nprint(lowest)\n',
+                tests: [
+                    { stdin: '5\n87\n45\n79\n100\n50', inputDisplay: 'mark = [87, 45, 79, 100, 50]', expected: '100\n45', tag: '正常數據' },
+                    { stdin: '3\n60\n60\n60', inputDisplay: 'mark = [60, 60, 60]', expected: '60\n60', tag: '邊界數據' },
+                    { stdin: '1\n92', inputDisplay: 'mark = [92]', expected: '92\n92', tag: '邊界數據' }
+                ]
+            },
+
+            // ================= 單元五：搜尋、排序與移位 (21-25) =================
+            {
+                id: 21,
+                unit: '五：搜尋、排序與移位',
+                noteRef: '綜合解難 P.13–14・線性檢索',
+                title: '獎學金得獎名單查詢',
+                difficulty: '入門',
+                description: '獎學金得獎名單存於 scholarship = ["002", "134", "192"]。請輸入學生編號 student（字串），使用線性檢索逐一比對：若在名單內輸出 "On the list"，否則輸出 "Not on the list"。',
+                starterCode: 'scholarship = ["002", "134", "192"]\nstudent = input()\nfound = False\nfor i in range(0, 3):\n    # 如果 scholarship[i] == student，將 found 設為 True\n    pass\nif found == True:\n    print("On the list")\nelse:\n    print("Not on the list")\n',
+                hint: '把 pass 換成：\nif scholarship[i] == student:\n    found = True\n注意 True 的第一個字母 T 要大寫！',
+                pseudocode: 'found ← False\n設 i 由 0 至 2\n    如果 scholarship[i] = student 則\n        found ← True\n如果 found = True 則\n    輸出 "On the list"\n否則\n    輸出 "Not on the list"',
+                solution: 'scholarship = ["002", "134", "192"]\nstudent = input()\nfound = False\nfor i in range(0, 3):\n    if scholarship[i] == student:\n        found = True\nif found == True:\n    print("On the list")\nelse:\n    print("Not on the list")\n',
+                tests: [
+                    { stdin: '192', inputDisplay: 'student = "192"', expected: 'On the list', tag: '正常數據' },
+                    { stdin: '204', inputDisplay: 'student = "204"', expected: 'Not on the list', tag: '正常數據' },
+                    { stdin: '002', inputDisplay: 'student = "002"', expected: 'On the list', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 22,
+                unit: '五：搜尋、排序與移位',
+                noteRef: '綜合解難 P.23–24・檢查次序排列',
+                title: '檢查排行榜是否由高至低排列',
+                difficulty: '輕鬆基礎',
+                description: '下方已讀入排行榜分數列表 score。請設 descending = True，用 for k in range(0, L - 1): 檢查相鄰兩項：只要發現前一項小於後一項（score[k] < score[k + 1]），就把 descending 設為 False，最後輸出 descending。',
+                starterCode: '# 以下 4 行負責讀入分數列表 score，無須修改\nL = int(input())\nscore = [0] * L\nfor k in range(0, L):\n    score[k] = int(input())\n\ndescending = True\nfor k in range(0, L - 1):\n    # 如果 score[k] < score[k + 1]，則不是由高至低排列\n    pass\nprint(descending)\n',
+                hint: '由高至低排列代表每一項都應該大於或等於下一項。如果出現 score[k] < score[k + 1]，就把 descending 改成 False！注意循環只跑到 L - 1，才不會超出索引。',
+                pseudocode: 'descending ← True\n設 k 由 0 至 L - 2\n    如果 score[k] < score[k + 1] 則\n        descending ← False\n輸出 descending',
+                solution: 'L = int(input())\nscore = [0] * L\nfor k in range(0, L):\n    score[k] = int(input())\n\ndescending = True\nfor k in range(0, L - 1):\n    if score[k] < score[k + 1]:\n        descending = False\nprint(descending)\n',
+                tests: [
+                    { stdin: '4\n99\n95\n90\n80', inputDisplay: 'score = [99, 95, 90, 80]', expected: 'True', tag: '正常數據' },
+                    { stdin: '4\n99\n90\n95\n80', inputDisplay: 'score = [99, 90, 95, 80]', expected: 'False', tag: '正常數據' },
+                    { stdin: '3\n80\n80\n70', inputDisplay: 'score = [80, 80, 70]', expected: 'True', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 23,
+                unit: '五：搜尋、排序與移位',
+                noteRef: '綜合解難 P.26–27・刪除列表項目',
+                title: '課外班名單刪除退出同學',
+                difficulty: '輕鬆基礎',
+                description: '小組名單為 group = ["Tony", "Paul", "Kelly", "Wendy", "Jack"]。輸入要刪除的同學索引 delete（0 至 4），請用循環將後方同學逐一向左移一格，並把最後一格 group[4] 重設為空字串 ""，最後印出 group。',
+                starterCode: 'group = ["Tony", "Paul", "Kelly", "Wendy", "Jack"]\ndelete = int(input())\nfor k in range(delete, 4):\n    # 1. 把下一格 group[k + 1] 搬到 group[k]\n    pass\n# 2. 把最後一格 group[4] 設為空字串 ""\nprint(group)\n',
+                hint: '步驟 1：把 pass 改成 group[k] = group[k + 1]。\n步驟 2：在循環結束後（與 print 對齊）補上 group[4] = ""。',
+                pseudocode: '設 k 由 delete 至 3\n    group[k] ← group[k + 1]\ngroup[4] ← ""\n輸出 group',
+                solution: 'group = ["Tony", "Paul", "Kelly", "Wendy", "Jack"]\ndelete = int(input())\nfor k in range(delete, 4):\n    group[k] = group[k + 1]\ngroup[4] = ""\nprint(group)\n',
+                tests: [
+                    { stdin: '1', inputDisplay: 'delete = 1 (刪除 Paul)', expected: "['Tony', 'Kelly', 'Wendy', 'Jack', '']", tag: '正常數據' },
+                    { stdin: '0', inputDisplay: 'delete = 0 (刪除首位)', expected: "['Paul', 'Kelly', 'Wendy', 'Jack', '']", tag: '邊界數據' },
+                    { stdin: '4', inputDisplay: 'delete = 4 (刪除末位)', expected: "['Tony', 'Paul', 'Kelly', 'Wendy', '']", tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 24,
+                unit: '五：搜尋、排序與移位',
+                noteRef: '綜合解難 P.31–32・指定位置加入項目',
+                title: '餐廳候位系統插入 VIP 號碼',
+                difficulty: '進階挑戰',
+                description: '餐廳現有 5 組候位 wait = [3001, 4001, 5001, 2001, 2002]。依次輸入插入位置索引 add（0 至 5）和 VIP 號碼 vip（整數）。請先用 wait = wait + [0] 增加一格，再用倒數循環右移項目，把 vip 放到 wait[add] 並印出 wait。',
+                starterCode: 'wait = [3001, 4001, 5001, 2001, 2002]\nadd = int(input())\nvip = int(input())\n# 1. 將列表長度增加一\nwait = wait + [0]\n# 2. 用倒數循環將項目逐一向右移一格\nfor k in range(5, add, -1):\n    pass\n# 3. 將 vip 放入 wait[add]\nprint(wait)\n',
+                hint: '步驟 1：把 pass 改成 wait[k] = wait[k - 1]（從後面把前一格搬過來，才不會覆蓋原本的號碼！）。\n步驟 2：在循環後加上 wait[add] = vip。',
+                pseudocode: 'wait ← wait + [0]\n設 k 由 5 下至 add + 1\n    wait[k] ← wait[k - 1]\nwait[add] ← vip\n輸出 wait',
+                solution: 'wait = [3001, 4001, 5001, 2001, 2002]\nadd = int(input())\nvip = int(input())\nwait = wait + [0]\nfor k in range(5, add, -1):\n    wait[k] = wait[k - 1]\nwait[add] = vip\nprint(wait)\n',
+                tests: [
+                    { stdin: '1\n9001', inputDisplay: 'add = 1, vip = 9001', expected: '[3001, 9001, 4001, 5001, 2001, 2002]', tag: '正常數據' },
+                    { stdin: '0\n8888', inputDisplay: 'add = 0 (插到最前), vip = 8888', expected: '[8888, 3001, 4001, 5001, 2001, 2002]', tag: '邊界數據' },
+                    { stdin: '5\n7777', inputDisplay: 'add = 5 (插到最後), vip = 7777', expected: '[3001, 4001, 5001, 2001, 2002, 7777]', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 25,
+                unit: '五：搜尋、排序與移位',
+                noteRef: '綜合解難 P.36、P.38・調動項目至最前',
+                title: '開放日表演班別調動至最前',
+                difficulty: '進階挑戰',
+                description: '開放日表演次序為 show = ["2A", "3B", "1C", "4E", "5A"]。輸入要提早到最前表演的班別索引 change（0 至 4），請先用變量 temp 暫存該班別，再用倒數循環把前面班別往後移一格，最後將 temp 放到 show[0] 並印出 show。',
+                starterCode: 'show = ["2A", "3B", "1C", "4E", "5A"]\nchange = int(input())\n# 1. 將被調動的班別暫存到 temp\ntemp = show[change]\n# 2. 用倒數循環把前面的班別往後移一格\nfor k in range(change, 0, -1):\n    pass\n# 3. 把 temp 放入第一位 show[0]\nprint(show)\n',
+                hint: '步驟 1：把 pass 改成 show[k] = show[k - 1]。\n步驟 2：在循環結束後補上 show[0] = temp。這就是筆記第 38 頁的開放日表演調動算法！',
+                pseudocode: 'temp ← show[change]\n設 k 由 change 下至 1\n    show[k] ← show[k - 1]\nshow[0] ← temp\n輸出 show',
+                solution: 'show = ["2A", "3B", "1C", "4E", "5A"]\nchange = int(input())\ntemp = show[change]\nfor k in range(change, 0, -1):\n    show[k] = show[k - 1]\nshow[0] = temp\nprint(show)\n',
+                tests: [
+                    { stdin: '3', inputDisplay: 'change = 3 (4E 班調至最前)', expected: "['4E', '2A', '3B', '1C', '5A']", tag: '正常數據' },
+                    { stdin: '4', inputDisplay: 'change = 4 (末位調至最前)', expected: "['5A', '2A', '3B', '1C', '4E']", tag: '邊界數據' },
+                    { stdin: '0', inputDisplay: 'change = 0 (原本已在首位)', expected: "['2A', '3B', '1C', '4E', '5A']", tag: '邊界數據' }
+                ]
+            },
+
+            // ================= 單元六：程式測試與除錯實戰 (26-30) =================
+            {
+                id: 26,
+                unit: '六：程式測試與除錯實戰',
+                noteRef: '測試和除錯 P.7・語法錯誤 (== 與縮排)',
+                isDebug: true,
+                title: '【語法除錯】修正零的判斷語法錯誤',
+                difficulty: '超入門',
+                description: '這支程式想讀取整數 num，如果等於 0 就輸出 "Zero"，否則輸出 "Not zero"。程式中藏有 2 個筆記常見的語法錯誤（關係運算符誤寫成 =、以及 else 下方欠缺縮排），請把它們改正！',
+                starterCode: 'num = int(input())\n# 請修正下面 2 個語法錯誤\nif num = 0:\n    print("Zero")\nelse:\nprint("Not zero")\n',
+                hint: '錯誤 1：判斷相等必須使用雙等號 ==（if num == 0:）。\n錯誤 2：else: 下方的 print("Not zero") 前面要加上 4 個空格縮排！',
+                pseudocode: '輸入 num\n如果 num = 0 則\n    輸出 "Zero"\n否則\n    輸出 "Not zero"',
+                solution: 'num = int(input())\nif num == 0:\n    print("Zero")\nelse:\n    print("Not zero")\n',
+                tests: [
+                    { stdin: '0', inputDisplay: 'num = 0', expected: 'Zero', tag: '邊界數據' },
+                    { stdin: '10', inputDisplay: 'num = 10', expected: 'Not zero', tag: '正常數據' },
+                    { stdin: '-3', inputDisplay: 'num = -3', expected: 'Not zero', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 27,
+                unit: '六：程式測試與除錯實戰',
+                noteRef: '測試和除錯 P.8・邏輯錯誤 (or vs and)',
+                isDebug: true,
+                title: '【邏輯除錯】修正成人票與特惠票條件',
+                difficulty: '入門',
+                description: '程式輸入顧客年齡 age（整數）：18 至 64 歲（即 age >= 18 且 age < 65）應買 "成人票"，其餘人士買 "特惠票"。但作者把條件誤寫成 or，令所有年齡都變成成人票！請修正這個邏輯錯誤。',
+                starterCode: 'age = int(input())\n# 目前使用 or 會永遠成立，請改為正確的布爾運算符\nif age >= 18 or age < 65:\n    print("成人票")\nelse:\n    print("特惠票")\n',
+                hint: '必須「同時」大於等於 18 歲「及」小於 65 歲才是成人票，所以要把 or 改成 and！',
+                pseudocode: '輸入 age\n如果 age >= 18 AND age < 65 則\n    輸出 "成人票"\n否則\n    輸出 "特惠票"',
+                solution: 'age = int(input())\nif age >= 18 and age < 65:\n    print("成人票")\nelse:\n    print("特惠票")\n',
+                tests: [
+                    { stdin: '15', inputDisplay: 'age = 15', expected: '特惠票', tag: '正常數據' },
+                    { stdin: '18', inputDisplay: 'age = 18', expected: '成人票', tag: '邊界數據' },
+                    { stdin: '20', inputDisplay: 'age = 20', expected: '成人票', tag: '正常數據' },
+                    { stdin: '65', inputDisplay: 'age = 65', expected: '特惠票', tag: '邊界數據' },
+                    { stdin: '70', inputDisplay: 'age = 70', expected: '特惠票', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 28,
+                unit: '六：程式測試與除錯實戰',
+                noteRef: '測試和除錯 P.9・邏輯錯誤 (無限循環)',
+                isDebug: true,
+                title: '【邏輯除錯】修正 while 無限循環',
+                difficulty: '入門',
+                description: '這支程式想讀取正整數 n，然後用 while 循環逐行印出由 1 至 n 的整數。但因為循環內忘記更新變量 i，導致無限循環！請補上更新語句修正它。',
+                starterCode: 'n = int(input())\ni = 1\nwhile i <= n:\n    print(i)\n    # 請在此補上更新變量 i 的語句，避免無限循環\n',
+                hint: '在 while 循環體內加上 i = i + 1（記得對齊 print(i) 的縮排），每次印出後讓 i 增加 1，循環就能順利結束！',
+                pseudocode: '輸入 n\ni ← 1\n當 i <= n\n    輸出 i\n    i ← i + 1',
+                solution: 'n = int(input())\ni = 1\nwhile i <= n:\n    print(i)\n    i = i + 1\n',
+                tests: [
+                    { stdin: '3', inputDisplay: 'n = 3', expected: '1\n2\n3', tag: '正常數據' },
+                    { stdin: '5', inputDisplay: 'n = 5', expected: '1\n2\n3\n4\n5', tag: '正常數據' },
+                    { stdin: '1', inputDisplay: 'n = 1', expected: '1', tag: '邊界數據' }
+                ]
+            },
+            {
+                id: 29,
+                unit: '六：程式測試與除錯實戰',
+                noteRef: '測試和除錯 P.11・邏輯錯誤 (條件順序)',
+                isDebug: true,
+                title: '【邏輯除錯】修正成績等級判斷順序',
+                difficulty: '入門',
+                description: '80 分或以上為 "Distinction"，60 至 79 分為 "Credit"，50 至 59 分為 "Pass"，低於 50 分為 "Fail"。但目前因為先檢查 >= 50，令 90 分和 70 分都被誤判為 "Pass"！請調整 if / elif 的順序。',
+                starterCode: 'score = int(input())\n# 提示：應由高分 (>= 80) 開始往下判斷\nif score >= 50:\n    print("Pass")\nelif score >= 60:\n    print("Credit")\nelif score >= 80:\n    print("Distinction")\nelse:\n    print("Fail")\n',
+                hint: 'if...elif 會執行「第一個」成立的條件後就離開！請把判斷順序改成：先 if score >= 80 ("Distinction")，再 elif score >= 60 ("Credit")，再 elif score >= 50 ("Pass")，最後 else ("Fail")。',
+                pseudocode: '輸入 score\n如果 score >= 80 則\n    輸出 "Distinction"\n否則如果 score >= 60 則\n    輸出 "Credit"\n否則如果 score >= 50 則\n    輸出 "Pass"\n否則\n    輸出 "Fail"',
+                solution: 'score = int(input())\nif score >= 80:\n    print("Distinction")\nelif score >= 60:\n    print("Credit")\nelif score >= 50:\n    print("Pass")\nelse:\n    print("Fail")\n',
+                tests: [
+                    { stdin: '90', inputDisplay: 'score = 90', expected: 'Distinction', tag: '正常數據' },
+                    { stdin: '80', inputDisplay: 'score = 80', expected: 'Distinction', tag: '邊界數據' },
+                    { stdin: '70', inputDisplay: 'score = 70', expected: 'Credit', tag: '正常數據' },
+                    { stdin: '60', inputDisplay: 'score = 60', expected: 'Credit', tag: '邊界數據' },
+                    { stdin: '55', inputDisplay: 'score = 55', expected: 'Pass', tag: '正常數據' },
+                    { stdin: '40', inputDisplay: 'score = 40', expected: 'Fail', tag: '正常數據' }
+                ]
+            },
+            {
+                id: 30,
+                unit: '六：程式測試與除錯實戰',
+                noteRef: '測試和除錯 P.12・運行時錯誤 (超出索引)',
+                isDebug: true,
+                title: '【運行時除錯】修正超出列表索引錯誤',
+                difficulty: '輕鬆基礎',
+                description: '這支程式想檢查 5 個數字組成的列表 num 是否由小至大排列。但因為循環範圍寫成 range(0, 5)，當 i = 4 時會存取不存在的 num[5]，導致運行時錯誤 (IndexError)！請修改循環範圍。',
+                starterCode: '# 以下 3 行負責讀入 5 個整數到列表 num，無須修改\nnum = [0] * 5\nfor k in range(0, 5):\n    num[k] = int(input())\n\n# 以下檢查是否由小至大排列（請修正超出索引的 range 範圍）\nissorted = True\nfor i in range(0, 5):\n    if num[i] > num[i + 1]:\n        issorted = False\nprint(issorted)\n',
+                hint: '列表有 5 個項目（索引 0 到 4）。比較相鄰兩項 num[i] 和 num[i + 1] 時，最後一次比較應是 num[3] 與 num[4]，所以要把 range(0, 5) 改成 range(0, 4)！',
+                pseudocode: 'issorted ← True\n設 i 由 0 至 3\n    如果 num[i] > num[i + 1] 則\n        issorted ← False\n輸出 issorted',
+                solution: 'num = [0] * 5\nfor k in range(0, 5):\n    num[k] = int(input())\n\nissorted = True\nfor i in range(0, 4):\n    if num[i] > num[i + 1]:\n        issorted = False\nprint(issorted)\n',
+                tests: [
+                    { stdin: '8\n16\n21\n55\n80', inputDisplay: 'num = [8, 16, 21, 55, 80]', expected: 'True', tag: '正常數據' },
+                    { stdin: '8\n21\n16\n55\n80', inputDisplay: 'num = [8, 21, 16, 55, 80]', expected: 'False', tag: '正常數據' },
+                    { stdin: '1\n1\n2\n2\n3', inputDisplay: 'num = [1, 1, 2, 2, 3]', expected: 'True', tag: '邊界數據' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. 狀態管理與本機暫存（免登入自動記憶進度）
+        // =========================================================================
+        const STORAGE_KEY = 'ict_d1_d2_py_practice_script_v5';
+
+        const state = {
+            selectedUnit: 'ALL',
+            currentQuestionId: 1,
+            codeMap: {},
+            solvedSet: new Set(),
+            resultsMap: {},
+            pyodide: null,
+            pyodideLoadPromise: null,
+            isEngineReady: false,
+            isRunning: false
+        };
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.codeMap && typeof data.codeMap === 'object') {
+                    state.codeMap = data.codeMap;
+                }
+                if (Array.isArray(data.solvedIds)) {
+                    state.solvedSet = new Set(data.solvedIds);
+                }
+                if (typeof data.selectedUnit === 'string') {
+                    state.selectedUnit = data.selectedUnit;
+                }
+                if (typeof data.currentQuestionId === 'number' && QUESTIONS.some(q => q.id === data.currentQuestionId)) {
+                    state.currentQuestionId = data.currentQuestionId;
+                }
+            } catch (err) {
+                console.warn('無法讀取本機暫存資料:', err);
+            }
+        }
+
+        function saveState() {
+            try {
+                const payload = {
+                    selectedUnit: state.selectedUnit,
+                    currentQuestionId: state.currentQuestionId,
+                    codeMap: state.codeMap,
+                    solvedIds: Array.from(state.solvedSet)
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('無法儲存本機暫存資料:', err);
+            }
+        }
+
+        // =========================================================================
+        // 3. DOM 元素參照
+        // =========================================================================
+        const el = {
+            engineBadge: document.getElementById('engine-badge'),
+            engineDot: document.getElementById('engine-dot'),
+            engineText: document.getElementById('engine-text'),
+            unitSelect: document.getElementById('unit-select'),
+            questionSelect: document.getElementById('question-select'),
+            unitPill: document.getElementById('unit-pill'),
+            noteRefPill: document.getElementById('note-ref-pill'),
+            difficultyPill: document.getElementById('difficulty-pill'),
+            progressLabel: document.getElementById('progress-label'),
+            progressBar: document.getElementById('progress-bar'),
+            solvedBadge: document.getElementById('solved-badge'),
+            problemDescription: document.getElementById('problem-description'),
+            debugNotice: document.getElementById('debug-notice'),
+            hintBtn: document.getElementById('hint-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            hintPanel: document.getElementById('hint-panel'),
+            hintText: document.getElementById('hint-text'),
+            pseudocodeBox: document.getElementById('pseudocode-box'),
+            toggleSolutionBtn: document.getElementById('toggle-solution-btn'),
+            solutionBox: document.getElementById('solution-box'),
+            solutionCode: document.getElementById('solution-code'),
+            applySolutionBtn: document.getElementById('apply-solution-btn'),
+            lineNumbers: document.getElementById('line-numbers'),
+            codeEditor: document.getElementById('code-editor'),
+            runBtn: document.getElementById('run-btn'),
+            runIcon: document.getElementById('run-icon'),
+            runSpinner: document.getElementById('run-spinner'),
+            runBtnText: document.getElementById('run-btn-text'),
+            errorTypePill: document.getElementById('error-type-pill'),
+            resultSummaryPill: document.getElementById('result-summary-pill'),
+            globalErrorBox: document.getElementById('global-error-box'),
+            testResultsList: document.getElementById('test-results-list'),
+            prevBtn: document.getElementById('prev-btn'),
+            navCounter: document.getElementById('nav-counter'),
+            nextBtn: document.getElementById('next-btn'),
+            toast: document.getElementById('toast')
+        };
+
+        // =========================================================================
+        // 4. Pyodide 瀏覽器端 Python 評測引擎（input / print 模式 + 防無限循環）
+        // =========================================================================
+        const PYTHON_GRADER_SCRIPT = `
+import json, io, sys, builtins
+
+class _InfiniteLoopError(Exception):
+    pass
+
+def _normalize_output(text):
+    # 統一換行符號，移除每行尾端多餘空白與首尾多餘空行
+    lines = text.replace("\\r\\n", "\\n").split("\\n")
+    lines = [line.rstrip() for line in lines]
+    while lines and lines[-1] == "":
+        lines.pop()
+    while lines and lines[0] == "":
+        lines.pop(0)
+    return "\\n".join(lines)
+
+def _grade_script_submission(code_str, tests_json):
+    tests = json.loads(tests_json)
+
+    # 先編譯檢查語法錯誤
+    try:
+        compiled = compile(code_str, "<你的程式>", "exec")
+    except (SyntaxError, IndentationError, TabError) as e:
+        line_info = f"第 {e.lineno} 行" if getattr(e, "lineno", None) else ""
+        global_error = (
+            f"語法錯誤 ({type(e).__name__}) {line_info}：{e.msg}\\n"
+            "提示：請檢查冒號「:」、等號「==」、括號「()」、引號或縮排空格是否正確。"
+        )
+        return json.dumps({
+            "globalError": global_error,
+            "errorKind": "syntax",
+            "cases": []
+        }, ensure_ascii=False)
+
+    cases_result = []
+    has_runtime_err = False
+    has_logic_err = False
+
+    old_stdout = sys.stdout
+    old_input = builtins.input
+
+    for idx, t in enumerate(tests):
+        stdin_str = t.get("stdin", "")
+        input_display = t.get("inputDisplay", stdin_str)
+        expected_raw = t.get("expected", "")
+        tag = t.get("tag", "正常數據")
+
+        input_lines = stdin_str.split("\\n") if stdin_str != "" else []
+        input_iter = iter(input_lines)
+        stdout_buf = io.StringIO()
+
+        def _custom_input(prompt=""):
+            # 忽略 input() 內的提示字串，讓同學即使寫 input("請輸入：") 也不影響輸出比對
+            try:
+                return next(input_iter)
+            except StopIteration:
+                raise EOFError("輸入資料不足：程式呼叫 input() 的次數超出測試輸入行數，請檢查有否多餘的 input()。")
+
+        step_count = 0
+        MAX_STEPS = 12000
+
+        def _trace_limit(frame, event, arg):
+            nonlocal step_count
+            if event == "line":
+                step_count += 1
+                if step_count > MAX_STEPS:
+                    raise _InfiniteLoopError("偵測到無限循環！程式執行步數過多，請檢查 while 條件或循環內有否更新變量。")
+            return _trace_limit
+
+        sys.stdout = stdout_buf
+        builtins.input = _custom_input
+        namespace = {"__name__": "__main__"}
+
+        try:
+            sys.settrace(_trace_limit)
+            exec(compiled, namespace)
+            sys.settrace(None)
+
+            actual_norm = _normalize_output(stdout_buf.getvalue())
+            expected_norm = _normalize_output(expected_raw)
+            passed = (actual_norm == expected_norm)
+            if not passed:
+                has_logic_err = True
+
+            cases_result.append({
+                "index": idx + 1,
+                "tag": tag,
+                "inputDisplay": input_display,
+                "expected": expected_norm,
+                "actual": actual_norm,
+                "passed": passed,
+                "error": ""
+            })
+        except _InfiniteLoopError as e:
+            sys.settrace(None)
+            has_logic_err = True
+            cases_result.append({
+                "index": idx + 1,
+                "tag": tag,
+                "inputDisplay": input_display,
+                "expected": _normalize_output(expected_raw),
+                "actual": "",
+                "passed": False,
+                "error": str(e)
+            })
+        except Exception as e:
+            sys.settrace(None)
+            has_runtime_err = True
+            cases_result.append({
+                "index": idx + 1,
+                "tag": tag,
+                "inputDisplay": input_display,
+                "expected": _normalize_output(expected_raw),
+                "actual": "",
+                "passed": False,
+                "error": f"{type(e).__name__}: {e}"
+            })
+        finally:
+            sys.settrace(None)
+            sys.stdout = old_stdout
+            builtins.input = old_input
+
+    if has_runtime_err:
+        error_kind = "runtime"
+    elif has_logic_err:
+        error_kind = "logic"
+    else:
+        error_kind = "none"
+
+    return json.dumps({
+        "globalError": "",
+        "errorKind": error_kind,
+        "cases": cases_result
+    }, ensure_ascii=False)
+`;
+
+        async function initPyodideEngine() {
+            if (state.isEngineReady) return state.pyodide;
+            if (state.pyodideLoadPromise) return state.pyodideLoadPromise;
+
+            state.pyodideLoadPromise = (async () => {
+                try {
+                    if (typeof loadPyodide !== 'function') {
+                        throw new Error('找不到 Pyodide 載入腳本，請檢查網路連線。');
+                    }
+                    state.pyodide = await loadPyodide({
+                        indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'
+                    });
+                    await state.pyodide.runPythonAsync(PYTHON_GRADER_SCRIPT);
+                    state.isEngineReady = true;
+
+                    el.engineBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0 transition-colors';
+                    el.engineDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    el.engineText.textContent = 'Python 已就緒';
+                    return state.pyodide;
+                } catch (err) {
+                    state.pyodideLoadPromise = null;
+                    el.engineBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/10 text-rose-300 border border-rose-500/25 shrink-0 transition-colors';
+                    el.engineDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                    el.engineText.textContent = '環境載入失敗';
+                    throw err;
+                }
+            })();
+
+            return state.pyodideLoadPromise;
+        }
+
+        // =========================================================================
+        // 5. 工具與資料篩選輔助函數
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getFilteredQuestions() {
+            if (state.selectedUnit === 'ALL') return QUESTIONS;
+            return QUESTIONS.filter(q => q.unit === state.selectedUnit);
+        }
+
+        function getCurrentQuestion() {
+            return QUESTIONS.find(q => q.id === state.currentQuestionId) || QUESTIONS[0];
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            el.toast.textContent = message;
+            el.toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        function updateLineNumbers() {
+            const lineCount = Math.max(1, el.codeEditor.value.split('\n').length);
+            const lines = [];
+            for (let i = 1; i <= lineCount; i++) {
+                lines.push(i);
+            }
+            el.lineNumbers.textContent = lines.join('\n');
+            el.lineNumbers.scrollTop = el.codeEditor.scrollTop;
+        }
+
+        function formatOutputPreview(text) {
+            if (text === '') {
+                return '<span class="text-slate-500 italic">（無輸出）</span>';
+            }
+            return escapeHtml(text);
+        }
+
+        // =========================================================================
+        // 6. 介面渲染邏輯
+        // =========================================================================
+        function renderUnitOptions() {
+            const options = [
+                `<option value="ALL">全部單元（共 ${QUESTIONS.length} 題）</option>`
+            ];
+            UNITS.forEach(unit => {
+                const count = QUESTIONS.filter(q => q.unit === unit).length;
+                options.push(`<option value="${escapeHtml(unit)}">${escapeHtml(unit)}（${count} 題）</option>`);
+            });
+            el.unitSelect.innerHTML = options.join('');
+            el.unitSelect.value = state.selectedUnit;
+        }
+
+        function renderQuestionOptions() {
+            const filtered = getFilteredQuestions();
+            el.questionSelect.innerHTML = filtered.map(q => {
+                const mark = state.solvedSet.has(q.id) ? '✓ ' : '';
+                return `<option value="${q.id}">${mark}${q.id}. ${escapeHtml(q.title)}（${escapeHtml(q.difficulty)}）</option>`;
+            }).join('');
+            el.questionSelect.value = String(state.currentQuestionId);
+        }
+
+        function updateProgressUI() {
+            const solvedCount = state.solvedSet.size;
+            const total = QUESTIONS.length;
+            const pct = Math.round((solvedCount / total) * 100);
+            el.progressLabel.textContent = `${solvedCount} / ${total}`;
+            el.progressBar.style.width = `${pct}%`;
+            el.solvedBadge.classList.toggle('hidden', !state.solvedSet.has(state.currentQuestionId));
+        }
+
+        function getTagStyle(tag) {
+            if (tag === '邊界數據') return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+            if (tag === '錯誤數據') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            return 'bg-slate-700/60 text-slate-300 border-slate-600/60';
+        }
+
+        function renderTestResults() {
+            const q = getCurrentQuestion();
+            const record = state.resultsMap[q.id];
+
+            el.globalErrorBox.classList.add('hidden');
+            el.errorTypePill.classList.add('hidden');
+
+            // 尚未執行此題：顯示測試案例預覽
+            if (!record) {
+                el.resultSummaryPill.textContent = `尚未執行測試（共 ${q.tests.length} 筆）`;
+                el.resultSummaryPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#222633] text-slate-300 border border-borderSubtle transition-colors';
+
+                el.testResultsList.innerHTML = q.tests.map((t, idx) => `
+                    <div class="p-3.5 sm:px-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-semibold text-slate-400">測試 #${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${getTagStyle(t.tag)}">${escapeHtml(t.tag)}</span>
+                            </div>
+                            <span class="text-xs text-slate-500">待執行</span>
+                        </div>
+                        <div class="code-font text-xs text-slate-300 break-all">
+                            <span class="text-slate-400 font-sans">測試輸入：</span>${escapeHtml(t.inputDisplay)}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[11px] text-slate-400">預期輸出：</div>
+                            <pre class="code-font text-xs text-emerald-300/90 bg-canvas/70 border border-borderSubtle/70 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words">${formatOutputPreview(t.expected)}</pre>
+                        </div>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            // 顯示錯誤類型標籤（對照筆記三大程式錯誤類型）
+            if (record.errorKind === 'syntax') {
+                el.errorTypePill.textContent = '語法錯誤 (Syntax Error)';
+                el.errorTypePill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35';
+            } else if (record.errorKind === 'runtime') {
+                el.errorTypePill.textContent = '運行時錯誤 (Run-time Error)';
+                el.errorTypePill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/35';
+            } else if (record.errorKind === 'logic') {
+                el.errorTypePill.textContent = '邏輯錯誤 (Logic Error)';
+                el.errorTypePill.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+            }
+
+            // 全域語法錯誤
+            if (record.globalError) {
+                el.globalErrorBox.textContent = record.globalError;
+                el.globalErrorBox.classList.remove('hidden');
+                el.resultSummaryPill.textContent = `通過 0 / ${record.totalCount} 筆`;
+                el.resultSummaryPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35';
+                el.testResultsList.innerHTML = `
+                    <div class="p-4 text-xs sm:text-sm text-slate-400 text-center">
+                        請先修正上方的語法錯誤，再重新點擊「執行並自動批改」。
+                    </div>
+                `;
+                return;
+            }
+
+            // 批改完成摘要徽章
+            const allPassed = record.passedCount === record.totalCount;
+            el.resultSummaryPill.textContent = allPassed
+                ? `✅ 全部通過 (${record.passedCount} / ${record.totalCount})`
+                : `通過 ${record.passedCount} / ${record.totalCount} 筆`;
+            el.resultSummaryPill.className = allPassed
+                ? 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                : 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+
+            // 逐筆渲染測試結果
+            el.testResultsList.innerHTML = record.cases.map(c => `
+                <div class="p-3.5 sm:px-4 space-y-2 ${c.passed ? 'bg-emerald-950/15' : 'bg-rose-950/15'}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xs font-semibold ${c.passed ? 'text-emerald-300' : 'text-rose-300'}">
+                                ${c.passed ? '✓' : '✗'} 測試 #${c.index}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${getTagStyle(c.tag)}">${escapeHtml(c.tag)}</span>
+                        </div>
+                        <span class="text-xs font-semibold ${c.passed ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${c.passed ? '通過' : '未通過'}
+                        </span>
+                    </div>
+                    <div class="code-font text-xs text-slate-300 break-all">
+                        <span class="text-slate-400 font-sans">測試輸入：</span>${escapeHtml(c.inputDisplay)}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                        <div class="space-y-1">
+                            <div class="text-[11px] text-slate-400">預期輸出：</div>
+                            <pre class="code-font text-xs text-emerald-300 bg-canvas/70 border border-borderSubtle/70 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words">${formatOutputPreview(c.expected)}</pre>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[11px] text-slate-400">你的輸出：</div>
+                            <pre class="code-font text-xs ${c.passed ? 'text-emerald-300' : 'text-rose-300'} bg-canvas/70 border border-borderSubtle/70 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words">${c.error ? escapeHtml(c.error) : formatOutputPreview(c.actual)}</pre>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCurrentQuestion() {
+            const q = getCurrentQuestion();
+            const filtered = getFilteredQuestions();
+            const posInFiltered = filtered.findIndex(item => item.id === q.id);
+
+            el.unitPill.textContent = q.unit;
+            el.noteRefPill.textContent = `筆記：${q.noteRef}`;
+            el.difficultyPill.textContent = `難度：${q.difficulty}`;
+
+            if (q.difficulty === '進階挑戰') {
+                el.difficultyPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-purple-500/15 text-purple-200 border border-purple-500/25';
+            } else if (q.difficulty === '輕鬆基礎') {
+                el.difficultyPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-sky-500/15 text-sky-200 border border-sky-500/25';
+            } else if (q.difficulty === '入門') {
+                el.difficultyPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-[#1d2536] text-blue-200 border border-blue-500/20';
+            } else {
+                el.difficultyPill.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-200 border border-emerald-500/25';
+            }
+
+            el.problemDescription.textContent = q.description;
+            el.debugNotice.classList.toggle('hidden', !q.isDebug);
+            el.hintText.textContent = q.hint;
+            el.pseudocodeBox.textContent = q.pseudocode;
+            el.solutionCode.textContent = q.solution.trimEnd();
+
+            // 切換題目時收合提示與解答
+            el.hintPanel.classList.add('hidden');
+            el.solutionBox.classList.add('hidden');
+            el.toggleSolutionBtn.textContent = '查看參考 Python 解答 ▾';
+
+            // 載入程式碼並重設捲軸位置
+            el.codeEditor.value = state.codeMap[q.id] !== undefined ? state.codeMap[q.id] : q.starterCode;
+            el.codeEditor.scrollTop = 0;
+            el.codeEditor.scrollLeft = 0;
+            updateLineNumbers();
+
+            // 上下題導覽狀態
+            el.navCounter.textContent = `第 ${q.id} / ${QUESTIONS.length} 題`;
+            el.prevBtn.disabled = posInFiltered <= 0;
+            el.nextBtn.disabled = posInFiltered === -1 || posInFiltered >= filtered.length - 1;
+
+            renderQuestionOptions();
+            updateProgressUI();
+            renderTestResults();
+            saveState();
+        }
+
+        // =========================================================================
+        // 7. 執行程式碼與自動批改流程
+        // =========================================================================
+        function setRunningUI(running, labelText) {
+            state.isRunning = running;
+            el.runBtn.disabled = running;
+            el.runIcon.classList.toggle('hidden', running);
+            el.runSpinner.classList.toggle('hidden', !running);
+            el.runBtnText.textContent = labelText || (running ? '評測執行中...' : '執行並自動批改');
+        }
+
+        async function runAndGrade() {
+            if (state.isRunning) return;
+            const q = getCurrentQuestion();
+            const code = el.codeEditor.value;
+            state.codeMap[q.id] = code;
+            saveState();
+
+            setRunningUI(true, state.isEngineReady ? '正在批改...' : '啟動 Python 環境...');
+
+            try {
+                if (!state.isEngineReady) {
+                    await initPyodideEngine();
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 25));
+
+                const graderFn = state.pyodide.globals.get('_grade_script_submission');
+                const testsJson = JSON.stringify(q.tests);
+                const rawJson = graderFn(code, testsJson);
+                const parsed = JSON.parse(rawJson);
+
+                const passedCount = parsed.cases.filter(c => c.passed).length;
+                const totalCount = q.tests.length;
+
+                state.resultsMap[q.id] = {
+                    passedCount,
+                    totalCount,
+                    cases: parsed.cases,
+                    globalError: parsed.globalError,
+                    errorKind: parsed.errorKind
+                };
+
+                if (!parsed.globalError && passedCount === totalCount) {
+                    const isFirstSolve = !state.solvedSet.has(q.id);
+                    state.solvedSet.add(q.id);
+                    saveState();
+                    renderQuestionOptions();
+                    updateProgressUI();
+                    showToast(isFirstSolve ? `🎉 恭喜通過第 ${q.id} 題「${q.title}」！` : '✅ 全部測試數據皆已通過！');
+                }
+
+                renderTestResults();
+            } catch (err) {
+                console.error('評測發生異常:', err);
+                state.resultsMap[q.id] = {
+                    passedCount: 0,
+                    totalCount: q.tests.length,
+                    cases: [],
+                    errorKind: 'runtime',
+                    globalError: '無法執行 Python 環境，請檢查網路連線後重試。'
+                };
+                renderTestResults();
+            } finally {
+                setRunningUI(false, '執行並自動批改');
+            }
+        }
+
+        // =========================================================================
+        // 8. 事件監聽綁定
+        // =========================================================================
+        el.unitSelect.addEventListener('change', (e) => {
+            state.selectedUnit = e.target.value;
+            const filtered = getFilteredQuestions();
+            if (filtered.length > 0 && !filtered.some(q => q.id === state.currentQuestionId)) {
+                state.currentQuestionId = filtered[0].id;
+            }
+            renderCurrentQuestion();
+        });
+
+        el.questionSelect.addEventListener('change', (e) => {
+            state.currentQuestionId = Number(e.target.value);
+            renderCurrentQuestion();
+        });
+
+        el.hintBtn.addEventListener('click', () => {
+            el.hintPanel.classList.toggle('hidden');
+        });
+
+        el.toggleSolutionBtn.addEventListener('click', () => {
+            const isHidden = el.solutionBox.classList.toggle('hidden');
+            el.toggleSolutionBtn.textContent = isHidden ? '查看參考 Python 解答 ▾' : '隱藏參考 Python 解答 ▴';
+        });
+
+        el.applySolutionBtn.addEventListener('click', () => {
+            const q = getCurrentQuestion();
+            el.codeEditor.value = q.solution;
+            state.codeMap[q.id] = q.solution;
+            updateLineNumbers();
+            saveState();
+            showToast('已套用參考解答至編輯器');
+        });
+
+        el.resetBtn.addEventListener('click', () => {
+            const q = getCurrentQuestion();
+            el.codeEditor.value = q.starterCode;
+            state.codeMap[q.id] = q.starterCode;
+            delete state.resultsMap[q.id];
+            updateLineNumbers();
+            renderTestResults();
+            saveState();
+            showToast('已重設為預設程式碼');
+        });
+
+        el.runBtn.addEventListener('click', runAndGrade);
+
+        el.prevBtn.addEventListener('click', () => {
+            const filtered = getFilteredQuestions();
+            const idx = filtered.findIndex(q => q.id === state.currentQuestionId);
+            if (idx > 0) {
+                state.currentQuestionId = filtered[idx - 1].id;
+                renderCurrentQuestion();
+            }
+        });
+
+        el.nextBtn.addEventListener('click', () => {
+            const filtered = getFilteredQuestions();
+            const idx = filtered.findIndex(q => q.id === state.currentQuestionId);
+            if (idx >= 0 && idx < filtered.length - 1) {
+                state.currentQuestionId = filtered[idx + 1].id;
+                renderCurrentQuestion();
+            }
+        });
+
+        // 編輯器同步輸入、捲動、Tab 縮排、Enter 自動縮排與快捷鍵
+        el.codeEditor.addEventListener('input', () => {
+            state.codeMap[state.currentQuestionId] = el.codeEditor.value;
+            updateLineNumbers();
+            saveState();
+        });
+
+        el.codeEditor.addEventListener('scroll', () => {
+            el.lineNumbers.scrollTop = el.codeEditor.scrollTop;
+        });
+
+        el.codeEditor.addEventListener('keydown', (e) => {
+            const target = el.codeEditor;
+
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = target.selectionStart;
+                const end = target.selectionEnd;
+                target.value = target.value.substring(0, start) + '    ' + target.value.substring(end);
+                target.selectionStart = target.selectionEnd = start + 4;
+                state.codeMap[state.currentQuestionId] = target.value;
+                updateLineNumbers();
+                saveState();
+                return;
+            }
+
+            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                const start = target.selectionStart;
+                const end = target.selectionEnd;
+                const before = target.value.substring(0, start);
+                const lastLine = before.split('\n').pop();
+                const baseIndent = (lastLine.match(/^\s*/) || [''])[0];
+                const extraIndent = lastLine.trimEnd().endsWith(':') ? '    ' : '';
+                const insertText = '\n' + baseIndent + extraIndent;
+                target.value = before + insertText + target.value.substring(end);
+                target.selectionStart = target.selectionEnd = start + insertText.length;
+                state.codeMap[state.currentQuestionId] = target.value;
+                updateLineNumbers();
+                saveState();
+                return;
+            }
+
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runAndGrade();
+            }
+        });
+
+        // =========================================================================
+        // 9. 應用程式初始化
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            renderUnitOptions();
+            renderCurrentQuestion();
+            initPyodideEngine().catch(() => {});
+        });
+    </script>
+</body>
+</html>
